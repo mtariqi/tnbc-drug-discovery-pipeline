@@ -100,3 +100,16 @@ same_set requires identical sets. any_shared requires at least one common
 leader. baseline_retained allows additional leaders. truncated flags a tie
 extending beyond the tenth result. Rho compares maximum scores across patients.
 These are computational sensitivity results, not evidence of treatment efficacy.
+
+## Phase 7 — CPTAC protein correlations and STRING
+
+Run `snakemake --cores 2 cptac_audit` for the standalone audit or
+`snakemake --cores 2 reproduce_phase7` for all checks including local DepMap.
+The script checks all unordered pairs, recomputes Benjamini–Hochberg adjusted
+values from archived p-values, checks the significant subset and summary,
+and compares STRING membership with the reconstructed network.
+It writes summary.json and unmatched.tsv under results/dec18_reproduction/cptac.
+Ranks use descending absolute correlation with gene names breaking ties.
+This checks archived breast cancer results. It does not recalculate correlations
+from protein abundances or retrieve an independent STRING release.
+A missing edge in this network does not establish a novel physical interaction.

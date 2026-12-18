@@ -114,3 +114,20 @@ rule hcos_sensitivity:
 rule reproduce_phase6:
     input:
         rules.reproduce_phase5.input, rules.hcos_sensitivity.output
+
+
+rule cptac_audit:
+    input:
+        code=W + "/cptac.py",
+        pairs="results/figure5_verified/all_276_correlations_verified.csv",
+        sig="results/figure5_verified/significant_107_correlations_verified.csv",
+        summary="results/figure5_verified/summary_verified.csv",
+        edges=W + "/string_reconstructed.tsv"
+    output:
+        O + "/cptac/summary.json", O + "/cptac/unmatched.tsv"
+    shell:
+        "python {input:q} {output:q}"
+
+rule reproduce_phase7:
+    input:
+        rules.reproduce_phase6.input, rules.cptac_audit.output
