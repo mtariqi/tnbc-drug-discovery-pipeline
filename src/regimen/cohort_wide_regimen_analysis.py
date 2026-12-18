@@ -199,10 +199,12 @@ def _run_smoke_test():
     def fake_mdcoe(graph, net, hcos_fn, beam_width, max_depth, top_k):
         import itertools
         best = None
+        best_score = None
         for size in range(2, min(len(graph.drugs), max_depth) + 1):
             for combo in itertools.combinations(graph.drugs, size):
                 score = hcos_fn(combo, net)
-                if best is None or score > best[1]:
+                if best is None or score > best_score:
+                    best_score = score
                     best = (combo, score)
         return [best] if best else []
     def fake_resolve_tp53(alt_type):
