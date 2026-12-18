@@ -113,3 +113,26 @@ Ranks use descending absolute correlation with gene names breaking ties.
 This checks archived breast cancer results. It does not recalculate correlations
 from protein abundances or retrieve an independent STRING release.
 A missing edge in this network does not establish a novel physical interaction.
+
+## Phase 8 — Receptor-defined TNBC sensitivity
+
+Run `snakemake --cores 2 receptor_audit` alone or `snakemake --cores 2 reproduce_phase8`
+with the local DepMap inputs. Aggregate results appear in
+results/dec18_reproduction/receptor/{summary.json,cohorts.tsv}.
+
+Use the 1,087 subtype records as the denominator. Skip two clinical metadata
+rows and join by participant barcode. Require explicit ER and PR IHC calls.
+For HER2, a positive IHC or FISH result takes precedence, followed by either
+negative result. Otherwise HER2 is unknown. Require three resolved negative
+calls for TNBC. This operational definition leaves 147 unresolved records.
+Of 192 basal-like cases, 131 meet TNBC criteria, 37 have complete calls with
+at least one positive receptor and 24 have incomplete calls.
+
+Use the 90 baseline CTS genes for the panel. Count distinct altered panel
+genes with any archived DGIdb mapping. HCOS eligibility is assessed separately
+using the MDCOE knowledge base, including Splice_Region variants and retaining
+the first eligible alteration per gene in file order. Compare the first
+returned regimen and score against all 59 archived basal cases (absolute
+difference below 1e-6). Tied alternatives are addressed in Phase 6.
+The two cohorts overlap, so this is a sensitivity analysis within TCGA-BRCA.
+No participant identifiers are written to these outputs.

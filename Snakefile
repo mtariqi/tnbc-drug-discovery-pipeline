@@ -131,3 +131,23 @@ rule cptac_audit:
 rule reproduce_phase7:
     input:
         rules.reproduce_phase6.input, rules.cptac_audit.output
+
+
+rule receptor_audit:
+    input:
+        code=W + "/receptor.py",
+        model="src/regimen/mdcoe.py",
+        clinical="data/processed/professor_sayem/nationwidechildrens.org_clinical_patient_brca.txt",
+        subtypes="data/processed/professor_sayem/molecular_subtype.csv",
+        mutations="data/processed/professor_sayem/patient_panel_mutations.csv",
+        drugs="data/processed/professor_sayem/dgidb_interactions.tsv",
+        panel="results/tables/robustness_ablation_null/baseline_cts.csv",
+        baseline="results/tables/cohort_hcos_results.csv"
+    output:
+        O + "/receptor/summary.json", O + "/receptor/cohorts.tsv"
+    shell:
+        "python {input:q} {output:q}"
+
+rule reproduce_phase8:
+    input:
+        rules.reproduce_phase7.input, rules.receptor_audit.output
