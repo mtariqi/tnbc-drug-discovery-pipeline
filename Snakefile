@@ -151,3 +151,19 @@ rule receptor_audit:
 rule reproduce_phase8:
     input:
         rules.reproduce_phase7.input, rules.receptor_audit.output
+
+
+rule almanac_audit:
+    input:
+        code=W + "/almanac.py",
+        candidates=rules.drug_mapping.output[1],
+        archive="data/raw/almanac/ComboDrugGrowth_Nov2017.zip",
+        names="data/raw/almanac/ComboCompoundNames_small.txt"
+    output:
+        O + "/almanac/summary.json", O + "/almanac/pairs.csv", O + "/almanac/omissions.csv"
+    shell:
+        "python {input:q} {output:q}"
+
+rule reproduce_phase9:
+    input:
+        rules.reproduce_phase8.input, rules.almanac_audit.output

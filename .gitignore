@@ -136,3 +136,5 @@ src/scoring/pd
 /.snakemake/
 /results/dec18_reproduction/
 /workflow/tnbc/local.yaml
+
+/data/raw/almanac/

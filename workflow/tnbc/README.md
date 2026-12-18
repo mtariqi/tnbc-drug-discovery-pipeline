@@ -136,3 +136,36 @@ returned regimen and score against all 59 archived basal cases (absolute
 difference below 1e-6). Tied alternatives are addressed in Phase 6.
 The two cohorts overlap, so this is a sensitivity analysis within TCGA-BRCA.
 No participant identifiers are written to these outputs.
+
+## Phase 9 — NCI-ALMANAC inhibitor reanalysis
+
+Run `bash workflow/tnbc/get_almanac.sh` then `snakemake --cores 2 almanac_audit`.
+Use `reproduce_phase9` for the aggregate target including local DepMap.
+Source: https://wiki.nci.nih.gov/spaces/NCIDTPdata/pages/338237347/NCI-ALMANAC
+The two original prepared CSVs were unavailable. The script streams the November
+2017 archive, matches the seven Phase 2 names exactly, sums valid SCORE values
+per ordered pair per line and averages orientations if both exist. TNBC means
+use MDA-MB-231/ATCC, MDA-MB-468, BT-549 and HS 578T. MCF7 and T-47D provide
+descriptive comparators. Missing observations are omitted from means and counts
+are included. All 21 pairs have four TNBC observations. T-47D lacks the
+sorafenib–sunitinib observation.
+
+Report both the complete seven-inhibitor panel and the six inferred from
+Figure 4 (excluding gefitinib). The reason for exclusion is unknown.
+Scores use the Phase 2 maximum over distinct cross-drug targets. The partial
+correlation uses residuals after regressing each rank on target union size rank.
+The new two-sided test enumerates permutations of drug identities on the
+outcome matrix, retaining shared-drug structure, under label exchangeability.
+It tests unadjusted PairCTS only. Omission ranges measure sensitivity, not
+confidence intervals. No broader all-drug analysis is implied.
+
+## Phase 10 — Continuous integration
+
+The TNBC reproducibility workflow runs on pushes to main and the December
+revision branch, and pull requests targeting main. The repository job runs
+the public checks through Phase 8 except the local DepMap audit. The ALMANAC
+job downloads the two checksum-pinned NCI files and tests the inhibitor panel.
+A download failure can therefore be distinguished from a repository failure.
+Neither job publishes patient-level outputs. Run reproduce_phase9 locally
+with DepMap inputs for the full workflow. These regression tests check
+consistency with archived or reconstructed results, not clinical validity.
