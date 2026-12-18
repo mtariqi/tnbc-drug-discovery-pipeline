@@ -75,13 +75,13 @@ def stream_filter(gz_path: str, ensembl_to_symbol: dict, score_column: str, outp
     ensembl_ids = set(ensembl_to_symbol.keys())
     rows_written = 0
     rows_scanned = 0
-    header_cols = None
+    score_idx = None
 
     with gzip.open(gz_path, "rt") as fin, open(output_path, "w") as fout:
         fout.write("gene1\tgene2\tscore\n")
         for line in fin:
             rows_scanned += 1
-            if header_cols is None:
+            if score_idx is None:
                 header_cols = line.rstrip("\n").split("\t")
                 try:
                     score_idx = header_cols.index(score_column)

@@ -137,7 +137,7 @@ def _load_job_config(path: str) -> Dict:
 
 @click.group()
 @click.option("--verbose", is_flag=True, help="Enable INFO-level logging.")
-def cli(verbose: bool):
+def cli(verbose: bool = False):
     """tnbc-pipeline: TNBC combination-regimen discovery and scoring."""
     configure_logging(level=logging.INFO if verbose else logging.WARNING)
 
