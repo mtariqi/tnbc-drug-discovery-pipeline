@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Fast path to real-data training: PyTDC's DrugSyn dataset already ships pre-resolved
 SMILES per drug (queried from PubChem by the TDC maintainers, not by us) --

@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 ai_agent.py
 AI reasoning layer: calls Claude (claude-sonnet-4-6) to synthesize variant

@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """Regression checks for aggregate TNBC outputs. Run at repository root."""
 import csv
 import json

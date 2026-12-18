@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Fixed preprocessing pipeline for CPTAC BRCA RTK/NRTK data
 """

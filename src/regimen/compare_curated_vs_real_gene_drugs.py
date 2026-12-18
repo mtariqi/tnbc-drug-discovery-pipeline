@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Compare MDCOE Results: Curated vs. Real DGIdb-Sourced Drug Candidates
 ========================================================================

@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Multi-Omic Kinase Dependency Prediction (the Phase 2 "learned model" idea)
 ============================================================================

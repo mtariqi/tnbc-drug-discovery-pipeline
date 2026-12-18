@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 # Original analysis credit supplied by the project team
 # Author: Md Assaduzamman | Department of Biochemistry and Molecular Biology | University of Arkansas for Medical Sciences, Little Rock, AR, USA
 """Check the archived CPTAC pair statistics against reconstructed STRING edges."""

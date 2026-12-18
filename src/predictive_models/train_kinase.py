@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Training entry point for KinaseCellModel: `python -m src.predictive_models.train_kinase --config configs/kinase_cell.yaml`
 

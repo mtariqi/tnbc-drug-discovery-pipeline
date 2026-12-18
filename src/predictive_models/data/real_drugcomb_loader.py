@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Real DrugComb loader -- UNVERIFIED SCHEMA, inspect before trusting.
 

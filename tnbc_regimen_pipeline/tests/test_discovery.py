@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """Tests for tnbc_regimen_pipeline.discovery (extraction, search, DGIdb
 confirmation, caching, parallelization, provenance)."""
 

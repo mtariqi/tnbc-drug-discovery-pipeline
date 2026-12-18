@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Analysis 5: FunMap-substituted repeat of the PairCTS weight-perturbation,
 ablation, and null-model analyses -- confirms the STRING-based findings in

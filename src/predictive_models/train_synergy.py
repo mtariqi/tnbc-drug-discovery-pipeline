@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Training entry point: `python -m src.predictive_models.train_synergy --config configs/synergy.yaml`
 

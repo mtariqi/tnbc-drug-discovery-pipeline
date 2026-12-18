@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """CTS consistency and DGIdb mapping. Mapping convention adapted from
 Md Assaduzamman's benchmark_dgidb.py. No experimental responses are imputed.
 """

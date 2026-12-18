@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """Audit the archived primary null distributions. No new permutations."""
 import csv
 import hashlib

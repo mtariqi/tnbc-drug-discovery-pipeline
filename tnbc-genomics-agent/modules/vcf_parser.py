@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 vcf_parser.py
 Parses VCF files and extracts RTK/nRTK-relevant variants for TNBC analysis.

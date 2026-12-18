@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Synthetic data generator shaped like DrugComb's real summary file, for smoke-testing
 train_synergy.py without RDKit or a real DrugComb download. Produces fake but

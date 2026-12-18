@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Assembles the final real-data training file for train_synergy.py, combining:
   1. real_drugcomb_loader.load_drugcomb_summary() -- real synergy records

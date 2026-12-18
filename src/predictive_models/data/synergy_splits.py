@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Leakage-safe splitting for drug-PAIR data (synergy), where a single drug identity
 can appear in either the drug_row or drug_col position of a given record.

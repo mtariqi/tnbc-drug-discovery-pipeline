@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 SynergyGNN: predicts real drug-pair synergy metrics (Bliss, Loewe, HSA, ZIP, per
 DrugComb's convention) from two drugs' molecular graphs and the cell-line context

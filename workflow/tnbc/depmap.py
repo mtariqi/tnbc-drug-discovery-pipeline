@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """Recheck the December TNBC gene-effect audit using local DepMap data."""
 import csv
 import hashlib

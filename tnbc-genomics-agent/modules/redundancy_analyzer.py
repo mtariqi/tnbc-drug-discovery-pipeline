@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 redundancy_analyzer.py
 Detects RTK/nRTK pathway redundancy in a patient's variant profile.

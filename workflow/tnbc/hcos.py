@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """Reproduce first-gene and all-target HCOS sensitivity, retaining ties.
 Adapted from Md Tariqul Islam's two Dec 2026 sensitivity scripts and the
 repository cohort implementation. Uses the repository scoring code unchanged.

@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 from .agentic_regimen_discovery import (
     identify_coverage_gaps,
     search_pubmed_for_combination_therapy,

@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Ablation test: does adding TNBC-correlation-network-derived crosstalk/
 compensation information change PairCTS rankings in a way that matters?

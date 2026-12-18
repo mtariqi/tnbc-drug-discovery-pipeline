@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 tests/test_redundancy_analyzer.py
 Unit tests for the RTK/nRTK redundancy analysis module.

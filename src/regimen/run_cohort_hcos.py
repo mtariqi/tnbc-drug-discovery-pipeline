@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Cohort-wide HCOS/MDCOE run across all eligible PAM50 basal-like patients.
 

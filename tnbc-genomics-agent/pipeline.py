@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 pipeline.py
 End-to-end TNBC RTK/nRTK redundancy analysis pipeline orchestrator.

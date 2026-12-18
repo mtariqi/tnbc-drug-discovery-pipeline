@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 # Original benchmark
 # Author: Md Assaduzamman | Department of Biochemistry and Molecular Biology | University of Arkansas for Medical Sciences, Little Rock, AR, USA
 """Reanalysis of the seven inhibitors with added drug-label sensitivity tests."""

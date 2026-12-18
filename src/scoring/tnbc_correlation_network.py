@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 TNBC-restricted RNA-seq correlation network over the existing 90-gene RTK/NRTK
 panel, purpose-built to test whether real expression-correlation-derived

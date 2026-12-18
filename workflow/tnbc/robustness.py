@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """Validate and summarize the eight archived TNBC robustness tables."""
 import csv
 import hashlib
