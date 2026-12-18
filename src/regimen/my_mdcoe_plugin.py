@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Plugin wiring cohort_wide_regimen_analysis.py (this repo's src/regimen/) to the REAL,
 validated mdcoe.py -- which now lives right next to this file, in src/regimen/, not in a

@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Analysis 4: LMTK2/LMTK3 exclusion sensitivity check, and consistently-top-ranked
 kinase/pair stability across the 1,000 random weight draws already run in

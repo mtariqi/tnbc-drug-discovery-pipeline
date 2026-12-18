@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Test-set evaluation: trivial baseline vs. XGBoost vs. the trained GNN, all on the
 SAME leakage-safe unseen_drug test split -- directly answers the question the

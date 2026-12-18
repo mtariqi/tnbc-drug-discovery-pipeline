@@ -1,9 +1,16 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 from __future__ import annotations
 
 import torch
 from torch import nn
 
 from .common import EncoderOutput, ResidualBlock
+
+
+def _project(layer: nn.Linear | None, features: torch.Tensor, dimension: str) -> torch.Tensor:
+    if layer is None:
+        raise ValueError(f"{dimension} was not configured")
+    return layer(features)
 
 
 class PerturbationEncoder(nn.Module):
@@ -56,9 +63,9 @@ class PerturbationEncoder(nn.Module):
         gene_mask = gene_ids.ne(self.padding_idx)
         gene_states = self.gene_embedding(gene_ids)
         if gene_features is not None:
-            if self.gene_feature_projection is None:
-                raise ValueError("gene_feature_dim was not configured")
-            gene_states = gene_states + self.gene_feature_projection(gene_features)
+            gene_states = gene_states + _project(
+                self.gene_feature_projection, gene_features, "gene_feature_dim"
+            )
         denominator = gene_mask.sum(dim=1, keepdim=True).clamp_min(1)
         gene_pool = (gene_states * gene_mask.unsqueeze(-1)).sum(dim=1) / denominator
         direction = self.direction_embedding(direction_ids)
@@ -66,9 +73,9 @@ class PerturbationEncoder(nn.Module):
         if drug_features is None:
             drug_state = torch.zeros_like(gene_pool)
         else:
-            if self.drug_projection is None:
-                raise ValueError("drug_feature_dim was not configured")
-            drug_state = self.drug_projection(drug_features)
+            drug_state = _project(
+                self.drug_projection, drug_features, "drug_feature_dim"
+            )
         fused = self.combine(
             torch.cat((gene_pool, direction, dose_state, drug_state), dim=-1)
         )

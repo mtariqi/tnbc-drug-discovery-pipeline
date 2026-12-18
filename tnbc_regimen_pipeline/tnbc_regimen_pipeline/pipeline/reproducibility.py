@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Reproducibility metadata: pipeline version, git commit, and run timestamp
 stamped onto every output artifact.

@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Analysis 2: Leave-one-component-out ablation for CTS and PairCTS.
 

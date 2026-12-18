@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 from .maf_reader import extract_patient_altered_genes
 from .cohort_wide_regimen_analysis import (
     identify_tnbc_patients,

@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 ai_agent.py
 AI reasoning layer: calls Claude (claude-sonnet-4-6) to synthesize variant
@@ -72,6 +73,7 @@ Please provide:
         prompt = TNBCReasoningAgent.build_user_prompt(vcf_summary, redundancy_report, patient_id)
         # Escape for embedding in JS template literal
         prompt_escaped = prompt.replace("`", "\\`").replace("${", "\\${")
+        system_escaped = TNBCReasoningAgent.SYSTEM_PROMPT.replace(chr(10), "\\n")
         return f"""
 const response = await fetch("https://api.anthropic.com/v1/messages", {{
   method: "POST",
@@ -79,7 +81,7 @@ const response = await fetch("https://api.anthropic.com/v1/messages", {{
   body: JSON.stringify({{
     model: "claude-sonnet-4-6",
     max_tokens: 1000,
-    system: `{TNBCReasoningAgent.SYSTEM_PROMPT.replace(chr(10), "\\n")}`,
+    system: `{system_escaped}`,
     messages: [{{ role: "user", content: `{prompt_escaped}` }}]
   }})
 }});

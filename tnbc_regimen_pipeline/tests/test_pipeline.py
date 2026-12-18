@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """Tests for tnbc_regimen_pipeline.pipeline.full_pipeline (end-to-end
 orchestration, exports, visual summary) and utils.validation."""
 

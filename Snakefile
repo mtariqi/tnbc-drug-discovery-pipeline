@@ -1,0 +1,169 @@
+"""Run from repository root. Input paths can be overridden with --config."""
+W = "workflow/tnbc"
+O = "results/dec18_reproduction"
+B = "results/tables/robustness_ablation_null"
+
+rule all:
+    input:
+        O + "/paircts.csv", O + "/candidate_pairs.csv", O + "/targets.tsv", O + "/audit.json"
+
+rule paircts:
+    input:
+        code=W + "/audit.py",
+        cts=config.get("cts", B + "/baseline_cts.csv"),
+        reference=config.get("reference", B + "/baseline_paircts.csv"),
+        edges=W + "/string_reconstructed.tsv",
+        groups=W + "/communities.tsv"
+    output:
+        O + "/paircts.csv"
+    shell:
+        "python {input.code:q} pairs {input.cts:q} {input.reference:q} {input.edges:q} {input.groups:q} {output:q}"
+
+rule drug_mapping:
+    input:
+        code=W + "/audit.py",
+        pairs=O + "/paircts.csv",
+        cts=config.get("cts", B + "/baseline_cts.csv"),
+        dg=config.get("dgidb", "data/processed/professor_sayem/dgidb_interactions.tsv")
+    output:
+        O + "/targets.tsv", O + "/candidate_pairs.csv"
+    shell:
+        "python {input.code:q} drugs {input.pairs:q} {input.cts:q} {input.dg:q} {output:q}"
+
+rule provenance:
+    input:
+        "Snakefile", rules.paircts.input, rules.drug_mapping.input, rules.drug_mapping.output
+    output:
+        O + "/audit.json"
+    shell:
+        "python workflow/tnbc/audit.py report {output:q} {input:q}"
+
+
+# Local DepMap verification is optional so a checkout can run without raw data.
+from pathlib import Path
+DEP = str(Path(config.get("depmap_root", "~/rtk_nrtk_tnbc/data")).expanduser())
+
+rule depmap_audit:
+    input:
+        code=W + "/depmap.py",
+        matrix=DEP + "/raw/depmap/CRISPRGeneEffect.csv",
+        ids=DEP + "/raw/depmap/tnbc_model_ids.txt",
+        stored=DEP + "/processed/depmap/depmap_tnbc_essentiality.tsv",
+        panel=config.get("cts", B + "/baseline_cts.csv")
+    output:
+        table=O + "/depmap/essentiality.tsv",
+        summary=O + "/depmap/summary.json"
+    shell:
+        "python {input.code:q} {input.matrix:q} {input.ids:q} {input.stored:q} "
+        "{input.panel:q} {output.table:q} {output.summary:q}"
+
+rule reproduce_local:
+    input:
+        rules.all.input, rules.depmap_audit.output
+
+
+# Summarise the archived perturbation experiments without new random draws.
+rule robustness:
+    input:
+        code=W + "/robustness.py",
+        tables=expand(B + "/{model}_{kind}.csv",
+                      model=["cts", "paircts"],
+                      kind=["weight_perturbation_random1000", "weight_perturbation_scenarioA", "ablation_results"]) + [
+            B + "/cts_kinase_top20_stability.csv", B + "/paircts_pair_top20_stability.csv"]
+    output:
+        O + "/robustness/summary.json", O + "/robustness/ablation.tsv"
+    shell:
+        "python {input.code:q} {output:q} {input.tables:q}"
+
+rule reproduce_phase4:
+    input:
+        rules.reproduce_local.input, rules.robustness.output
+
+
+rule null_audit:
+    input:
+        code=W + "/null_audit.py",
+        summary=B + "/null_model_summary.csv",
+        a=B + "/null_model_A_cts_shuffle.csv",
+        b=B + "/null_model_B_network_shuffle.csv",
+        c=B + "/null_model_C_drugmap_shuffle.csv",
+        pairs=rules.paircts.output[0]
+    output:
+        O + "/null_models/checks.tsv", O + "/null_models/summary.json"
+    shell:
+        "python {input.code:q} {output:q} {input.summary:q} {input.a:q} {input.b:q} {input.c:q} {input.pairs:q}"
+
+rule reproduce_phase5:
+    input:
+        rules.reproduce_phase4.input, rules.null_audit.output
+
+
+rule hcos_sensitivity:
+    input:
+        code=W + "/hcos.py",
+        model="src/regimen/mdcoe.py",
+        mutations="data/processed/professor_sayem/patient_panel_mutations.csv",
+        subtypes="data/processed/professor_sayem/molecular_subtype.csv",
+        baseline="results/tables/cohort_hcos_results.csv"
+    output:
+        O + "/hcos/summary.json", O + "/hcos/orders.tsv", O + "/hcos/patient_orders.tsv"
+    shell:
+        "python {input.code:q} {input.model:q} {input.mutations:q} {input.subtypes:q} "
+        "{input.baseline:q} {output:q}"
+
+rule reproduce_phase6:
+    input:
+        rules.reproduce_phase5.input, rules.hcos_sensitivity.output
+
+
+rule cptac_audit:
+    input:
+        code=W + "/cptac.py",
+        pairs="results/figure5_verified/all_276_correlations_verified.csv",
+        sig="results/figure5_verified/significant_107_correlations_verified.csv",
+        summary="results/figure5_verified/summary_verified.csv",
+        edges=W + "/string_reconstructed.tsv"
+    output:
+        O + "/cptac/summary.json", O + "/cptac/unmatched.tsv"
+    shell:
+        "python {input:q} {output:q}"
+
+rule reproduce_phase7:
+    input:
+        rules.reproduce_phase6.input, rules.cptac_audit.output
+
+
+rule receptor_audit:
+    input:
+        code=W + "/receptor.py",
+        model="src/regimen/mdcoe.py",
+        clinical="data/processed/professor_sayem/nationwidechildrens.org_clinical_patient_brca.txt",
+        subtypes="data/processed/professor_sayem/molecular_subtype.csv",
+        mutations="data/processed/professor_sayem/patient_panel_mutations.csv",
+        drugs="data/processed/professor_sayem/dgidb_interactions.tsv",
+        panel="results/tables/robustness_ablation_null/baseline_cts.csv",
+        baseline="results/tables/cohort_hcos_results.csv"
+    output:
+        O + "/receptor/summary.json", O + "/receptor/cohorts.tsv"
+    shell:
+        "python {input:q} {output:q}"
+
+rule reproduce_phase8:
+    input:
+        rules.reproduce_phase7.input, rules.receptor_audit.output
+
+
+rule almanac_audit:
+    input:
+        code=W + "/almanac.py",
+        candidates=rules.drug_mapping.output[1],
+        archive="data/raw/almanac/ComboDrugGrowth_Nov2017.zip",
+        names="data/raw/almanac/ComboCompoundNames_small.txt"
+    output:
+        O + "/almanac/summary.json", O + "/almanac/pairs.csv", O + "/almanac/omissions.csv"
+    shell:
+        "python {input:q} {output:q}"
+
+rule reproduce_phase9:
+    input:
+        rules.reproduce_phase8.input, rules.almanac_audit.output

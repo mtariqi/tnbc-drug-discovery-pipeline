@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Manual schema validation for the Dict[str, List[str]] gene->drug shape
 used throughout this package (curated_gene_drugs, real_gene_drugs,

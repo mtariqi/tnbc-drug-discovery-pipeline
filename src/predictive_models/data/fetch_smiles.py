@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Resolve drug names -> SMILES strings, the missing join step flagged in
 real_drugcomb_loader.py's docstring.

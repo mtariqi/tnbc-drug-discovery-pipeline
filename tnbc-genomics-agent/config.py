@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 config.py
 Centralised configuration for the TNBC Genomics Agent pipeline.

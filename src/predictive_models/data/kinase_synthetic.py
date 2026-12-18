@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Synthetic data generator shaped like the real KinaseCell pipeline's inputs, so
 train_kinase.py can be run and verified end to end without your real STRING/DepMap/

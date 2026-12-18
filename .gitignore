@@ -131,3 +131,10 @@ cptac-proteomics-validation/results/preprocessing/
 
 # ---- Known stray artifacts (e.g. accidental tool output) ----
 src/scoring/pd
+
+# Snakemake working files and reproducible outputs
+/.snakemake/
+/results/dec18_reproduction/
+/workflow/tnbc/local.yaml
+
+/data/raw/almanac/

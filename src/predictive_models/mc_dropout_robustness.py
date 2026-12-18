@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 MC-Dropout robustness ranking for the synergy GNN -- Bayesian approximation of
 predictive uncertainty via Monte Carlo Dropout (Gal & Ghahramani, 2016), not a

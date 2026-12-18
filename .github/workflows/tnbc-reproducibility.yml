@@ -1,0 +1,37 @@
+name: TNBC reproducibility
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, revision/dec18-reproducibility]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    name: TNBC / ${{ matrix.scope }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        scope: [repository, almanac]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r workflow/tnbc/requirements.txt
+      - name: Check repository data
+        if: matrix.scope == 'repository'
+        run: snakemake --cores 2 all robustness null_audit hcos_sensitivity cptac_audit receptor_audit
+      - name: Check NCI data
+        if: matrix.scope == 'almanac'
+        run: |
+          bash workflow/tnbc/get_almanac.sh
+          snakemake --cores 2 almanac_audit
+      - run: python workflow/tnbc/check_ci.py "${{ matrix.scope }}"

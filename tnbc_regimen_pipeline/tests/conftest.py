@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Shared fixtures for tnbc_regimen_pipeline's test suite.
 
@@ -43,10 +44,12 @@ def fake_hcos():
 def fake_mdcoe():
     def _mdcoe(graph, net, hcos_fn, beam_width, max_depth, top_k):
         best = None
+        best_score = None
         for size in range(2, min(len(graph.drugs), max_depth) + 1):
             for combo in itertools.combinations(graph.drugs, size):
                 score = hcos_fn(combo, net)
-                if best is None or score > best[1]:
+                if best is None or score > best_score:
+                    best_score = score
                     best = (combo, score)
         return [best] if best else []
     return _mdcoe

@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Real-data loader: wires depmap_multiomic_loader.py / depmap_supplemental_loader.py
 (your own code, confirmed against real DepMap files this session) into the exact

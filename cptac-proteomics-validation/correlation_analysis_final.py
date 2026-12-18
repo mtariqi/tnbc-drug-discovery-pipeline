@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Final Working Correlation Analysis for CPTAC RTK/NRTK Data
 """

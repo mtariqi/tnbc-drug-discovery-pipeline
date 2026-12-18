@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 RTK/nRTK Gene Database for TNBC Analysis
 Contains curated kinase information, pathway membership, and known inhibitors.

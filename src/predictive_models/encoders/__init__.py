@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """Modular encoders for TNBC cell state, perturbations, kinase networks, and drug molecules."""
 
 from .cell_state import CellStateEncoder

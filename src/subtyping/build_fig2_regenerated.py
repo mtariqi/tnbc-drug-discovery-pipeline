@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt

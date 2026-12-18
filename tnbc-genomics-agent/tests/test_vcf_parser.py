@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 tests/test_vcf_parser.py
 Unit tests for the VCF parsing module.

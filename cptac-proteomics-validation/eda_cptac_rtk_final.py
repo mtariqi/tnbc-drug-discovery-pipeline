@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Corrected EDA for CPTAC BRCA RTK/NRTK Proteomics Data
 """

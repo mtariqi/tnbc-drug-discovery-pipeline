@@ -1,3 +1,4 @@
+# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
 """
 Analysis 1: Weight-perturbation robustness for CTS and PairCTS.
 
