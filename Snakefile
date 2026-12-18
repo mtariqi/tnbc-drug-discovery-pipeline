@@ -37,3 +37,26 @@ rule provenance:
         O + "/audit.json"
     shell:
         "python workflow/tnbc/audit.py report {output:q} {input:q}"
+
+
+# Local DepMap verification is optional so a checkout can run without raw data.
+from pathlib import Path
+DEP = str(Path(config.get("depmap_root", "~/rtk_nrtk_tnbc/data")).expanduser())
+
+rule depmap_audit:
+    input:
+        code=W + "/depmap.py",
+        matrix=DEP + "/raw/depmap/CRISPRGeneEffect.csv",
+        ids=DEP + "/raw/depmap/tnbc_model_ids.txt",
+        stored=DEP + "/processed/depmap/depmap_tnbc_essentiality.tsv",
+        panel=config.get("cts", B + "/baseline_cts.csv")
+    output:
+        table=O + "/depmap/essentiality.tsv",
+        summary=O + "/depmap/summary.json"
+    shell:
+        "python {input.code:q} {input.matrix:q} {input.ids:q} {input.stored:q} "
+        "{input.panel:q} {output.table:q} {output.summary:q}"
+
+rule reproduce_local:
+    input:
+        rules.all.input, rules.depmap_audit.output

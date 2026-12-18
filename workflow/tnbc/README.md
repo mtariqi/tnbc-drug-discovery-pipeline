@@ -18,3 +18,25 @@ The workflow reads the two baseline tables in results/tables/robustness_ablation
 - audit.json records input and result hashes, versions and counts.
 
 This workflow starts from existing CTS values. It does not rerun DepMap, HCOS, patient-level analyses or NCI-ALMANAC. No patient records are read. The 21 combinations are candidates, not 21 measured outcomes. Do not use them as Table S3b without matching experimental data.
+
+## Phase 3 — local DepMap audit
+
+Run `snakemake --cores 2 reproduce_local` to include the original workflow and
+the DepMap check. Use `snakemake --cores 2 depmap_audit` for only the new rule.
+The default data root is ~/rtk_nrtk_tnbc/data. Override it by appending
+`--config depmap_root=/absolute/path/to/data`. Keep all three inputs local:
+
+- raw/depmap/CRISPRGeneEffect.csv
+- raw/depmap/tnbc_model_ids.txt
+- processed/depmap/depmap_tnbc_essentiality.tsv
+
+The audit streams the matrix, verifies its recorded SHA-256 and dimensions,
+checks the 34 requested IDs and nine known exclusions, and compares the 89
+observed means with a tolerance of 1e-10. RYK must have zero measurements.
+Only RYK receives the normalized midpoint 0.5. No missing raw values are filled.
+The audit does not identify the release or rerun the dependency prediction model.
+The observed maximum difference may vary slightly with CSV parsing and averaging.
+
+See results/dec18_reproduction/depmap/summary.json and essentiality.tsv.
+A failed rerun invalidates previous outputs. Use `--forcerun depmap_audit`
+to recheck the file contents even if input timestamps have not changed.
