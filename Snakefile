@@ -60,3 +60,21 @@ rule depmap_audit:
 rule reproduce_local:
     input:
         rules.all.input, rules.depmap_audit.output
+
+
+# Summarise the archived perturbation experiments without new random draws.
+rule robustness:
+    input:
+        code=W + "/robustness.py",
+        tables=expand(B + "/{model}_{kind}.csv",
+                      model=["cts", "paircts"],
+                      kind=["weight_perturbation_random1000", "weight_perturbation_scenarioA", "ablation_results"]) + [
+            B + "/cts_kinase_top20_stability.csv", B + "/paircts_pair_top20_stability.csv"]
+    output:
+        O + "/robustness/summary.json", O + "/robustness/ablation.tsv"
+    shell:
+        "python {input.code:q} {output:q} {input.tables:q}"
+
+rule reproduce_phase4:
+    input:
+        rules.reproduce_local.input, rules.robustness.output

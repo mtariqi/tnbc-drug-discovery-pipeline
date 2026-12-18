@@ -40,3 +40,23 @@ The observed maximum difference may vary slightly with CSV parsing and averaging
 See results/dec18_reproduction/depmap/summary.json and essentiality.tsv.
 A failed rerun invalidates previous outputs. Use `--forcerun depmap_audit`
 to recheck the file contents even if input timestamps have not changed.
+
+## Phase 4 — archived robustness checks
+
+Run `snakemake --cores 2 robustness` for this module alone, or
+`snakemake --cores 2 reproduce_phase4` to include the local DepMap audit
+and the baseline checks. No new dependencies are required.
+
+The rule reads eight archived CSVs under results/tables/robustness_ablation_null.
+It checks trial IDs, metric bounds, top-k fractions, perturbation coverage,
+omission labels, CTS weight sums, and 20,000 top-20 memberships per model.
+Outputs under results/dec18_reproduction/robustness include summary.json with
+input hashes and descriptive fifth percentiles (linear interpolation) and
+ablation.tsv with all eight component omissions. The fifth percentiles are
+quantiles of perturbation results, not confidence bounds.
+
+The original src/scoring/analysis1_weight_perturbation.py at commit 7ec80ae
+uses symmetric Dirichlet(5,5,5,5) draws for both models, centered on equal
+weights. PairCTS perturbations hold baseline kinase scores fixed. Only the CTS
+trial CSV stores the sampled weights. This module summarizes existing results.
+It does not regenerate the trial rankings, omissions or permutation nulls.
