@@ -78,3 +78,39 @@ rule robustness:
 rule reproduce_phase4:
     input:
         rules.reproduce_local.input, rules.robustness.output
+
+
+rule null_audit:
+    input:
+        code=W + "/null_audit.py",
+        summary=B + "/null_model_summary.csv",
+        a=B + "/null_model_A_cts_shuffle.csv",
+        b=B + "/null_model_B_network_shuffle.csv",
+        c=B + "/null_model_C_drugmap_shuffle.csv",
+        pairs=rules.paircts.output[0]
+    output:
+        O + "/null_models/checks.tsv", O + "/null_models/summary.json"
+    shell:
+        "python {input.code:q} {output:q} {input.summary:q} {input.a:q} {input.b:q} {input.c:q} {input.pairs:q}"
+
+rule reproduce_phase5:
+    input:
+        rules.reproduce_phase4.input, rules.null_audit.output
+
+
+rule hcos_sensitivity:
+    input:
+        code=W + "/hcos.py",
+        model="src/regimen/mdcoe.py",
+        mutations="data/processed/professor_sayem/patient_panel_mutations.csv",
+        subtypes="data/processed/professor_sayem/molecular_subtype.csv",
+        baseline="results/tables/cohort_hcos_results.csv"
+    output:
+        O + "/hcos/summary.json", O + "/hcos/orders.tsv", O + "/hcos/patient_orders.tsv"
+    shell:
+        "python {input.code:q} {input.model:q} {input.mutations:q} {input.subtypes:q} "
+        "{input.baseline:q} {output:q}"
+
+rule reproduce_phase6:
+    input:
+        rules.reproduce_phase5.input, rules.hcos_sensitivity.output
