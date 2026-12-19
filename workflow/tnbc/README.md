@@ -202,3 +202,33 @@ and both applies both changes. The adjusted CTS uses BH log-rank values.
 The Cox model uses continuous TPM, age at index and ordinal pathologic
 stage. Stratification removes the common stage coefficient. The overall
 survival curves use the full eligible cohort and separate median splits.
+
+### FRESH PairCTS sensitivity
+
+After the CTS and survival updates, run snakemake --cores 2 fresh_paircts.
+This target requires the CTS recovery inputs and the two NCI files from
+bash workflow/tnbc/get_almanac.sh. Override cts_root as for cts_recovery.
+The rule holds STRING weights, communities and the seven inhibitor target
+sets fixed. It changes only the two CTS contributions and maximizes again
+over distinct kinase assignments. It excludes FAERS and the 60-drug panel.
+Output under results/dec18_reproduction/fresh includes two TSV tables and
+summary.json. Rank ties receive average ranks. For each cutoff k the summary
+gives [shared, baseline size, FRESH size] including all tied boundary items.
+Drug-label permutation p-values test the raw association in each specification.
+
+### Drug panel reconstruction
+
+Apply after fresh_paircts. Install pandas 2.2.3 and NumPy 2.2.6 in the
+Snakemake environment. From the repository root run
+snakemake --cores 2 drug_panel_audit
+The default data directory is ~/rtk_nrtk_tnbc/data, independent of cts_root.
+Override it with --config drug_root=/path/to/data for the extracted study archive.
+Use the original 112 FAERS files and archived drug list, DGIdb, STRING,
+FunMap, both CTS tables and archived ranking files without renaming.
+This optional rule writes pairs.tsv, coverage.tsv and summary.json under
+results/dec18_reproduction/drug_panel. PASS checks numerical agreement
+with the archive and regression expectations. It does not validate safety.
+Original, fresh, alias and distinct are separate one-at-a-time scenarios.
+The rule reselects 60 drugs and requires the FRESH fixed and reselected
+results to agree. Top-k sets include all boundary ties. Overlap arrays
+are [shared, reference size, comparison size].

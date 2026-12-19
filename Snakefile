@@ -198,3 +198,34 @@ rule survival_audit:
         O + "/survival/diagnostics.tsv", O + "/survival/summary.json"
     shell:
         "OPENBLAS_NUM_THREADS=1 python {input:q} {output:q}"
+
+rule fresh_paircts:
+    input:
+        code=W + "/fresh_paircts.py",
+        genes=rules.cts_recovery.output[0],
+        pairs=rules.paircts.output[0],
+        targets=rules.drug_mapping.output[0],
+        benchmark=rules.almanac_audit.output[1]
+    output:
+        O + "/fresh/kinases.tsv", O + "/fresh/inhibitors.tsv", O + "/fresh/summary.json"
+    shell:
+        "python {input:q} {output:q}"
+
+DP = Path(config.get("drug_root", DEP)).expanduser()
+DPP = DP / "processed"
+
+rule drug_panel_audit:
+    input:
+        code=W + "/drug_panel.py",
+        data=[str(p) for p in [
+            DP / "raw/drugs/drug_list.txt", DP / "raw/funmap/funmap_90kinase_scored.tsv",
+            DPP / "string/community_map.tsv", DPP / "string/string_edges.tsv",
+            DPP / "dgidb/dgidb_interactions.tsv", DPP / "CTS_all_90_kinases.tsv",
+            DPP / "CTS_all_90_kinases_FRESH.tsv", DPP / "pair_ranking_redundancy_penalized.tsv",
+            *sorted(DPP.glob("pair_ranking_model*.tsv")), *sorted((DPP / "faers").glob("*_faers.tsv"))]]
+    params:
+        root=str(DP)
+    output:
+        O + "/drug_panel/pairs.tsv", O + "/drug_panel/coverage.tsv", O + "/drug_panel/summary.json"
+    shell:
+        "python {input.code:q} {params.root:q} {output:q}"
