@@ -1,79 +1,178 @@
 ![banner](docs/banner-v2.png)
-# TNBC Kinase-Redundancy, Drug-Regimen, and Cohort-Scale ML Project
 
+# Kinase and drug combination prioritization in triple-negative breast cancer
+
+[![TNBC reproducibility](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml)
+[![Pylint](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/)
-[![PyTorch](https://img.shields.io/badge/PyTorch-GNN%20models-ee4c2c.svg)](https://pytorch.org/)
-[![Status](https://img.shields.io/badge/status-manuscript%20in%20submission-orange.svg)]()
-[![Robustness Validated](https://img.shields.io/badge/robustness%2Fablation%2Fnull--model-complete-brightgreen.svg)]()
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22282629.svg)](https://doi.org/10.5281/zenodo.22282629)
 
-A real-data computational pipeline for RTK/NRTK target prioritization and drug-regimen
-discovery in triple-negative breast cancer. This repository consolidates our earlier
-kinase-scoring and drug-regimen work into a single codebase, extended from a single
-focal-patient case (TCGA-AO-A128) to four cohort-scale analysis tracks, a cohort-wide
-HCOS evaluation (Track D), and a full robustness/ablation/null-model validation suite.
+This project ranks individual kinases, kinase pairs and candidate drug combinations using breast cancer genomics, CRISPR gene effects, network structure and drug annotations. It asks how much the rankings change when we vary the scoring weights, target assignments or definition of triple-negative breast cancer (TNBC).
 
+**Key finding.** Cohort-level scores were stable across most gene-order permutations, yet the illustrative patient’s first-listed regimen appeared first in only 98 of 200 runs. The rankings generate hypotheses for research. They do not establish drug synergy, clinical benefit or treatment suitability.
+
+[Run the audit](#run-the-audit) · [Cohorts](#cohort-definitions) · [Scoring](#scoring-and-missing-data) · [Results](#results) · [Figures](#manuscript-and-figures) · [Subprojects](#subprojects-in-this-repository) · [Architecture](#repository-layout)
 
 <img width="756" height="378" alt="image" src="https://github.com/user-attachments/assets/88708464-c17a-4d23-8c15-2bdd78153aaa" />
 
+## Run the audit
 
-## Contents
+Use Bash, Git and Python 3.12. The [Snakemake workflow](Snakefile) was tested with Python 3.12.16 and Snakemake 9.27.2. The [audit requirements](workflow/tnbc/requirements.txt) pin Snakemake only. The broader research applications have separate dependencies.
 
-- [Introduction](#introduction)
-- [Methods](#methods)
-- [Results](#results)
-- [Discussion](#discussion)
-- [Revised manuscript and figures](#revised-manuscript-and-figures)
-- [Project scope](#project-scope)
-- [Cohort-wide HCOS evaluation](#cohort-wide-hcos-evaluation-n59)
-- [Robustness, ablation, and null-model validation](#robustness-ablation-and-null-model-validation)
-- [Subprojects](#subprojects-in-this-repository)
-- [Repository layout](#repository-layout)
-- [Getting started](#getting-started)
-- [Research principles](#principles-we-follow-on-this-project)
+```bash
+git clone https://github.com/mtariqi/tnbc-drug-discovery-pipeline.git
+cd tnbc-drug-discovery-pipeline
+python3.12 -m venv ~/.venvs/tnbc-audit
+source ~/.venvs/tnbc-audit/bin/activate
+python -m pip install -r workflow/tnbc/requirements.txt
+snakemake --cores 2 --dry-run all
+snakemake --cores 2 all
+```
 
-## Introduction
+The default target checks 4,005 kinase pairs against the archived baseline and maps seven inhibitors to 21 candidate pairs. Inspect `results/dec18_reproduction/audit.json` for input hashes and reconstruction error. The candidate table contains model scores. Experimental outcomes enter only in the ALMANAC step.
 
-Triple-negative breast cancer (TNBC) lacks estrogen-receptor, progesterone-receptor, and HER2-amplification-defined treatment targets and exhibits molecular heterogeneity and compensatory signaling. This motivates computational prioritization of **combination-therapy hypotheses** rather than assuming that inhibiting a single kinase will suppress redundant signaling routes.
+### Run the repository checks
 
-This project develops a **network-informed, multi-omic framework** that integrates kinase interaction networks, functional dependency, clinical outcome associations, drug-target knowledge, and safety signals. It separates **cohort-level kinase and combination scoring** (CTS, PairCTS, TripletCTS) from **patient-specific hypothesis generation** (MDCOE/HCOS). It is a research prioritization system, **not a clinically validated treatment recommender or an efficacy predictor**.
+From the repository root, use the same activated environment. These checks use tracked inputs and do not require a local DepMap matrix.
 
-## Methods
+```bash
+snakemake --cores 2 all robustness null_audit hcos_sensitivity cptac_audit receptor_audit
+python workflow/tnbc/check_ci.py repository
+```
 
-### Study design and data integration
+### Add the public NCI benchmark
 
-The analysis combines TCGA-BRCA clinical, transcriptomic, and mutation data; DepMap CRISPR dependency data from 25 TNBC cell lines; STRING protein-association networks; DGIdb drug–gene interactions; openFDA FAERS safety signals; CPTAC breast-cancer proteomics; and the FunMap functional network. The main analysis uses a **90-kinase RTK/NRTK panel**. PAM50 basal-like status is a *proxy* for TNBC in the TCGA cohort and should not be conflated with receptor-confirmed TNBC.
+The [download script](workflow/tnbc/get_almanac.sh) uses curl and sha256sum to fetch and verify the [NCI-ALMANAC November 2017 archive and compound names](https://wiki.nci.nih.gov/spaces/NCIDTPdata/pages/338237347/NCI-ALMANAC).
 
-### Cohort screening and patient-level analysis
+```bash
+bash workflow/tnbc/get_almanac.sh
+snakemake --cores 2 almanac_audit
+python workflow/tnbc/check_ci.py almanac
+```
 
-A participant-level reconstruction yielded 1,087 TCGA-BRCA participants with subtype information, 192 PAM50 basal-like participants, 168 with eligible mutation data, and **18** with at least two candidate drug-mapped altered panel genes using the DGIdb-restricted criterion. A separate, independently defined MDCOE `GENE_DRUGS` mapping yielded **59** eligible patients. These **18- and 59-person cohorts use different druggability definitions** and must not be treated as equivalent denominators.
+### Include local DepMap data
 
-### Target and combination scoring
+The default data root is `~/rtk_nrtk_tnbc/data`. Supply these paths relative to that root and keep the raw files local.
 
-The Composite Target Score (CTS) integrates four normalized evidence layers:
+- `raw/depmap/CRISPRGeneEffect.csv`
+- `raw/depmap/tnbc_model_ids.txt`
+- `processed/depmap/depmap_tnbc_essentiality.tsv`
 
-`CTS = 0.30 × network centrality + 0.25 × essentiality + 0.25 × survival association + 0.20 × druggability`
+After downloading the NCI files, run all audit targets together. Adjust the root if your data are elsewhere.
 
-PairCTS combines two target scores, Louvain-community complementarity, and network crosstalk; TripletCTS adds module coverage, escape-route closure, non-redundancy, and a toxicity penalty. MDCOE/HCOS separately ranks patient-specific drug regimens using mutation-informed targets, evidence, predicted synergy, regimen-size effects, and safety/overlap penalties. These scores rank hypotheses and are not measured drug-response probabilities.
+```bash
+snakemake --cores 2 reproduce_phase9 --config depmap_root="$HOME/rtk_nrtk_tnbc/data"
+```
 
-### Independent validation and robustness
+See the [workflow guide](workflow/tnbc/README.md) for individual targets and overrides. The [reproducibility workflow](.github/workflows/tnbc-reproducibility.yml) runs the repository and ALMANAC checks separately on GitHub. DepMap runs locally. The [Pylint workflow](.github/workflows/pylint.yml) checks Python 3.11–3.13. It reports style and optional import diagnostics separately from blocking errors.
 
-- **Gene-effect provenance.** The original `CRISPRGeneEffect.csv` matched a fresh DepMap Public 26Q1 download by SHA-256 on 18 December 2026. The local Snakemake audit verifies the digest before recording the release. This identification covers only the gene-effect matrix.
-- **DepMap:** Compare gene-identity and per-sample multi-omic predictors of CRISPR dependency; retain cohort-level mean dependency in CTS.
-- **CPTAC × STRING:** Calculate Pearson correlations for all 276 pairs among 24 measured kinases across 151 BRCA-wide samples; apply Benjamini–Hochberg FDR across **all 276 tests** before comparison with filtered STRING edges.
-- **FunMap × STRING:** Compare network coverage, edge intersection/union, and sensitivity of PairCTS rankings to network substitution.
-- **Sensitivity:** Recompute scores from components, perturb scoring weights in 1,000 trials, perform leave-one-component-out ablations, assess kinase-panel exclusions, and evaluate permutation null models.
+### Find the outputs
+
+All paths below are relative to `results/dec18_reproduction/`. Keep patient-level outputs local.
+
+| Question | Output |
+|---|---|
+| Do the reconstructed kinase scores match the baseline? | `paircts.csv`, `audit.json` |
+| Which targets contribute to each candidate pair? | `targets.tsv`, `candidate_pairs.csv` |
+| Which models and kinases have measurements? | `depmap/summary.json`, `depmap/essentiality.tsv` |
+| How much do weights and null models matter? | `robustness/summary.json`, `null_models/checks.tsv` |
+| How often do regimen rankings change? | `hcos/summary.json`, `hcos/orders.tsv` |
+| Which significant pairs lack a network edge? | `cptac/unmatched.tsv` |
+| How do cohort definitions affect eligibility? | `receptor/cohorts.tsv` |
+| How sensitive is the benchmark to individual drugs? | `almanac/summary.json`, `almanac/pairs.csv`, `almanac/omissions.csv` |
+
+## Cohort definitions
+
+Among 1,087 TCGA-BRCA participants with subtype records, 940 had complete receptor calls and 147 had unresolved status. The [receptor analysis](workflow/tnbc/receptor.py) requires negative ER, PR and HER2 calls for TNBC. For HER2, a positive IHC or FISH result takes precedence. Otherwise, either negative result establishes a negative call. Unresolved cases remain outside the receptor-defined TNBC group.
+
+| TCGA-BRCA group | Participants | Complete receptor calls | Eligible panel mutation | ≥2 DGIdb-mapped altered genes | HCOS eligible |
+|---|---:|---:|---:|---:|---:|
+| PAM50 basal-like | 192 | 168 | 68 | 18 | 59 |
+| Receptor-defined TNBC | 158 | 158 | 52 | 13 | 50 |
+| Intersection | 131 | 131 | 39 | 10 | 38 |
+
+Of the 192 basal-like participants, 131 met the receptor definition, 37 had complete calls with at least one positive receptor and 24 had incomplete calls. The two cohorts overlap, so this comparison tests sensitivity within TCGA-BRCA.
+
+**Why 18 and 59 differ.** DGIdb eligibility counts distinct mutated genes in the 90-kinase panel with archived drug mappings. HCOS uses the curated MDCOE drug rules, including TP53 handling and splice-region variants. These are separate selection rules. The columns do not form a sequential screening funnel.
+
+## Scoring and missing data
+
+The **Composite Target Score (CTS)** combines four normalized features.
+
+```text
+CTS = 0.30 × network centrality + 0.25 × essentiality
+    + 0.25 × survival association + 0.20 × druggability
+
+PairCTS(i,j) = 0.35 × (CTS_i + CTS_j)
+             + 0.20 × I[different communities] + 0.10 × edge weight
+```
+
+The archived CTS ranking includes ERBB2 (0.690), EGFR (0.613) and PTK2/FAK (0.532). The [pair audit](workflow/tnbc/audit.py) starts from archived CTS values, 464 reconstructed STRING edges and nine communities. Missing edges contribute zero. All 4,005 unordered pairs matched within the 10⁻¹² tolerance. This checks internal consistency because the graph was reconstructed from scores. A drug pair takes the maximum PairCTS over distinct kinase assignments, which can favor drugs with more annotated targets.
+
+The [DepMap audit](workflow/tnbc/depmap.py) matched 25 of 34
+requested TNBC model IDs. Nine IDs were absent. For 89 kinases,
+`mean_depmap_score` is the arithmetic mean of CRISPR gene-effect
+scores across all 25 matched models. All 89 means matched the
+stored values within 10⁻¹⁰. More negative values indicate
+stronger dependency in these models.
+
+The audit scales each observed mean as
+`(maximum − mean) / (maximum − minimum)` across the 89 measured
+kinases. **RYK** had no measurements in the matched models.
+Its raw mean remains missing. The normalized midpoint of 0.5
+contributes 0.125 to CTS.
+
+**Gene-effect provenance.** The original `CRISPRGeneEffect.csv`
+matched a fresh DepMap Public 26Q1 download by SHA-256 on
+18 December 2026. The local Snakemake audit verifies the digest
+before recording the release. This identification covers only
+the gene-effect matrix.
 
 ## Results
 
-### Cohort-level kinase and drug-pair prioritization
+### Regimen sensitivity
 
-The highest-ranked CTS kinases included **ERBB2 (0.690), EGFR (0.613), and PTK2/FAK (0.532)**. Independent score reconstruction reproduced all 90 CTS values to floating-point precision (maximum absolute difference approximately `8 × 10⁻¹⁷`). The documented top drug pair, **adavosertib + defactinib**, mapped to **PTK2–TYRO3** (PairCTS **0.509657**). These are *computational rankings*, not demonstrations of clinical benefit.
+The [HCOS audit](workflow/tnbc/hcos.py) reproduced the 59 basal-like baseline selections and scores. There were 25 distinct first-listed regimens. Of these 59 participants, 58 carried a TP53 alteration and 21 had a negative maximum score.
 
-### Patient-specific and cohort-wide regimen hypotheses
+| Comparison | Result |
+|---|---|
+| 200 randomized gene orders, seed 20261216 | Median 4 of 59 selections changed per run, range 0–7 |
+| First-listed regimen unchanged across every run | 51 of 59 participants |
+| Spearman correlation of maximum scores across participants | Median 0.975, minimum 0.923 |
+| All-target assignment vs baseline | Identical top sets for 54 of 59, at least one shared leader for 56 of 59, ρ = 0.979 |
 
-For the illustrative focal case **TCGA-AO-A128**, **afatinib + alpelisib + trastuzumab** and **afatinib + capivasertib + trastuzumab** tied at **HCOS = 0.450**. In the separately defined 59-patient HCOS-eligible basal-like cohort, 25 distinct top-ranked regimens were observed; 58/59 patients carried a TP53 alteration, and 21/59 had a **negative** best HCOS score. The variation supports heterogeneous candidate prioritization, not personalized clinical efficacy.
+For **TCGA-AO-A128**, afatinib + alpelisib + trastuzumab and afatinib + capivasertib + trastuzumab tied at HCOS 0.450. Across permutations, the alpelisib triplet appeared first 98 times, afatinib + lapatinib 71 times and the capivasertib triplet 31 times. Both original triplets remained tied for first in 70 runs. The first-listed result therefore depends partly on tie handling. The beam search evaluates a limited candidate set.
+
+### NCI-ALMANAC inhibitor benchmark
+
+The [public-data reanalysis](workflow/tnbc/almanac.py) compares PairCTS with mean ComboScore across four TNBC cell lines. All 21 pairs had observations for all four lines. The original prepared CSV files were unavailable. The six-drug panel follows the manuscript figure, which omits gefitinib for an undocumented reason.
+
+| Panel | Pairs | PairCTS ρ | Target-count ρ | Partial ρ controlling for target count | Two-sided permutation p |
+|---|---:|---:|---:|---:|---:|
+| Six inhibitors in the figure | 15 | 0.509 | 0.746 | 0.133 | 0.221 |
+| All seven inhibitors | 21 | 0.502 | 0.690 | 0.076 | 0.115 |
+
+The test permutes drug identities while preserving shared-drug structure. It evaluates the unadjusted PairCTS association over all 720 or 5,040 label permutations. Neither panel reached p < 0.05. Adjustment for target count weakened both associations. In the six-drug panel, omitting one drug at a time gave ρ values from 0.152 to 0.720. This range describes sensitivity to panel composition.
+
+### Robustness and null models
+
+Across 1,000 archived weight draws, mean Spearman ρ was 0.943 for CTS and 0.912 for PairCTS. Removing community complementarity reduced PairCTS agreement to ρ = 0.49 with 10% top-ten overlap. Removing crosstalk retained ρ = 0.98 but only 40% top-ten overlap. Global rank agreement can mask changes among leading candidates.
+
+The [null audit](workflow/tnbc/null_audit.py) checks 1,000 archived draws per model. Upper-tail empirical p-values count ties and use the plus-one correction.
+
+| Randomized component | Observed maximum | Unadjusted p |
+|---|---:|---:|
+| CTS values | 0.656483 | 0.039 |
+| Network | 0.656483 | 0.935 |
+| Drug–target mapping | 0.634463 | 0.998 |
+
+Only the CTS shuffle yielded a nominal p below 0.05. The drug-mapping test uses a different candidate set. See the [archived tables](results/tables/robustness_ablation_null/) for the original draws, ablations, FunMap comparison and LMTK2/LMTK3 exclusion analysis.
+
+## Manuscript and figures
+
+[Manuscript snapshot (Word)](manuscript/TNBC_Manuscript_Updated_Figures_5_and_7.docx) · [CPTAC audit](workflow/tnbc/cptac.py) · [Archived results](results/figure5_verified/)
+
+Figure numbers follow the repository manuscript. The CPTAC audit recalculates Benjamini–Hochberg adjusted values from archived p-values and checks network membership. It does not recompute Pearson correlations from raw abundances.
 
 ### Figure 5 — CPTAC proteomic correlations versus STRING edges
 
@@ -89,118 +188,14 @@ For the illustrative focal case **TCGA-AO-A128**, **afatinib + alpelisib + trast
 
 *Figure 7.* Three methodological checks informed the retained CTS architecture. **Subtype clustering** showed weak silhouette separation (`0.070`, `0.058`, `0.025`) and was not added as a fifth CTS layer. **DepMap** gene-identity prediction (`R² = 0.337`) outperformed the per-sample multi-omic model (`R² = −0.029`), supporting a cohort-level essentiality representation. **Network comparison** found **464 STRING** edges and **3,081 FunMap** edges, with **394 shared** out of **3,151 unique** (`Jaccard = 12.50%`), showing that these are not interchangeable sources of network evidence.
 
-### Robustness and falsification checks
-
-CTS weight-perturbation ranks were relatively stable (mean Spearman `ρ = 0.94` over 1,000 draws). PairCTS was more sensitive to removal of **community complementarity** (`ρ = 0.49`) than removal of **network crosstalk** (`ρ = 0.98`). Excluding LMTK2/LMTK3 did not change reported CTS or PairCTS rankings. Null-model findings were mixed: empirical `p = 0.039` for CTS-value shuffle, `0.935` for STRING randomization, `0.601` for FunMap weight shuffle, and `0.998` for drug-target mapping shuffle. **The evidence does not establish superiority to randomized prioritization under all tested null models.**
-
-## Discussion
-
-The framework provides an auditable way to combine heterogeneous molecular, network, and pharmacological evidence while keeping cohort-level and patient-specific tasks separate. Concordance between a subset of CPTAC correlations and STRING edges supports partial biological agreement; the **63 unmatched correlations** also demonstrate why network annotations should not be treated as complete. The marked STRING–FunMap edge divergence further argues for explicit network-source sensitivity analyses rather than assuming interchangeable interaction graphs.
-
-DepMap model comparison supports using **mean gene dependency** as a pragmatic essentiality feature; it does **not** show that the CTS predicts individual patient response. Weak exploratory subtype separation argues against introducing an unsupported fifth CTS feature. Strong score reproducibility is distinct from **biological or clinical validation**: sensitivity and null-model tests show that some rankings depend heavily on the chosen scoring formulation, especially PairCTS community complementarity.
-
-**Key limitations:** PAM50 basal-like is an imperfect TNBC proxy; CPTAC measurements are BRCA-wide; protein correlation is not physical interaction; druggability mappings alter cohort eligibility; FAERS reporting is not a causal toxicity estimate; and the proposed regimens lack prospective functional or clinical efficacy validation. The top-ranked drug combinations should therefore be interpreted strictly as **testable research hypotheses**. Next steps include external cohort replication, prospective perturbation/synergy experiments, and response-labelled validation when suitable data become available.
-
-## Revised manuscript and figures
-
-- [Updated manuscript (Word)](manuscript/TNBC_Manuscript_Updated_Figures_5_and_7.docx)
-- [Figure 5 (PNG)](figures/figure5/Figure5_CPTAC_STRING_VERIFIED.png) and [PDF](figures/figure5/Figure5_CPTAC_STRING_VERIFIED.pdf)
-- [Figure 7 (PNG)](figures/figure7/Figure7_Evidence_Driven_CTS_REDESIGN.png)
-- [Figure 5 verification outputs](results/figure5_verified/)
-
-The sections below retain the original repository-level implementation, subproject, and robustness documentation.
-
----
-
 ## Project scope
 
-| Track | Question | Population | Status |
-|---|---|---|---|
-| A — Survival/prognosis | Patient-level risk prediction | Full BRCA cohort, n≈1000-1098, subtype as feature | Built and verified (`src/survival/patient_level_survival_model.py`) |
-| B — Treatment response | Predict pCR/response | — | Not attempted — no response label available in this cohort; see `docs/limitations.md` |
-| C — TNBC subtyping | Lehmann-style molecular subtypes | TNBC-only, n≈150-200 | Built and run on real data (1095 patients). Code correctness confirmed via synthetic ground truth, but real-cohort clustering gives consistently weak separation (silhouette 0.02-0.07) across three independently-designed methods. We interpret this as genuine TNBC subtype overlap in bulk RNA-seq rather than a code defect — see `docs/limitations.md` |
-| D — Biomarker/drug-target discovery | Which kinases/regimens generalize across the cohort | TNBC-only, n≈150-200; cohort-wide HCOS n=59 | Built and verified end-to-end — `mdcoe.py` reproduces the HCOS = 0.450 headline result and wires into `cohort_wide_regimen_analysis.py` (see `src/regimen/README.md`). **Now also run across all 59 HCOS-eligible patients**, not just the focal case — see Cohort-Wide HCOS Evaluation below. |
-
-`src/regimen/`, `src/scoring/`, and `src/data_loaders/` contain the real source code behind
-these results, not placeholders — each folder's own README states exactly what has been
-verified against real data and what still requires the raw TCGA/DepMap/STRING/DGIdb files
-(see `data/README.md` for where to obtain them).
-
-## Cohort-Wide HCOS Evaluation (n=59)
-
-Beyond the single focal-patient demonstration (TCGA-AO-A128), HCOS/MDCOE was independently
-re-run across every eligible PAM50 basal-like patient, using real MAF-derived mutation
-data and real PAM50 subtype calls reconstructed from scratch:
-
-- **192** PAM50 basal-like patients &rarr; **156** with &ge;1 protein-altering panel-gene
-  mutation &rarr; **59** meeting the &ge;2 drug-mappable-gene eligibility threshold.
-- **Note:** this 59-patient threshold uses MDCOE's own curated `GENE_DRUGS` mapping — a
-  different (and independent) druggability source from the live-DGIdb-derived panel
-  used for the manuscript's headline **18**-patient cohort. The two figures are not
-  directly comparable; see the manuscript's Section 4.10 for the full distinction.
-- The focal-patient result was reproduced **exactly** via this independent pipeline:
-  `afatinib+alpelisib+trastuzumab` / `afatinib+capivasertib+trastuzumab`, both
-  HCOS = 0.450.
-- **25 distinct top-ranked regimens** across the 59 patients (real therapeutic
-  heterogeneity, not a fixed recommendation).
-- Recurring top-ranked drugs: `adavosertib` (49/59), `alpelisib` (16/59), `olaparib`
-  (12/59). Recurring pathways: Cell Cycle Checkpoint (49/59), MAPK/ERK (31/59),
-  PI3K/AKT (25/59), DNA Damage Repair (12/59).
-- **58/59** patients carry a TP53 alteration — the dominant driver of `adavosertib`'s
-  recurrence is a real, cohort-wide biological property of basal-like TNBC, not an
-  artifact isolated to one patient.
-- **21/59 patients (36%)** received a *negative* top-ranked HCOS score — evidence the
-  framework does not artificially inflate weak candidates.
-
-## Robustness, Ablation, and Null-Model Validation
-
-A full methodological validation suite was run against the real, unmodified
-`kinase_scoring_pipeline.py` functions and real CTS/PairCTS input data (STRING: 464
-edges, 9 Louvain communities; DGIdb: 4,655 interaction records; FunMap: 3,081
-panel-restricted edges, 77% density).
-
-**Reproducibility.** Recomputing CTS from raw components reproduced all 90 published
-kinase-level CTS values to floating-point precision (max diff 8×10⁻¹⁷). Recomputing
-PairCTS reproduced the published top drug-pair result exactly (`adavosertib+defactinib`
-&rarr; kinase pair `(PTK2, TYRO3)`, PairCTS=0.509657).
-
-**Weight-perturbation robustness (1,000 random weight draws).** CTS: mean ρ=0.94,
-median ρ=0.95, min ρ=0.78. PairCTS: mean ρ=0.91, median ρ=0.96, min ρ=0.57 (min top-20
-overlap 15%). Five kinases (EGFR, ERBB2, IGF1R, KDR, PTK2) remained in the CTS top-20
-across **all 1,000** trials; only two kinase pairs (ERBB2-EPHA2, EGFR-EPHA2) achieved
-the same for PairCTS.
-
-**Leave-one-component-out ablation.** For CTS, no single component's removal was
-catastrophic (ρ range 0.81–0.94). For PairCTS, removing **complementarity** collapsed
-the ranking (ρ=0.49, top-10 overlap 10%), while removing **crosstalk** barely changed
-anything (ρ=0.98) — the Louvain-community complementarity term dominates PairCTS far
-more than real STRING edge weights. This asymmetry was independently reproduced under
-FunMap-substituted crosstalk (complementarity ρ=0.53, crosstalk ρ=0.96), confirming it
-is a property of the scoring design, not an artifact of STRING's specific topology.
-
-**LMTK2/LMTK3 exclusion (formal confirmation of the `docs/kinase_panel_audit` finding).**
-Excluding both genes from the panel left every CTS and PairCTS ranking completely
-unchanged (ρ=1.000000 exactly, top-10/20 overlap=1.000); neither gene was ever in the
-original top-20. The panel audit's recommendation is confirmed empirically, not merely
-assumed to be safe.
-
-**Null-model testing (mixed results, reported without adjustment).** Three permutation
-null models (1,000 permutations each) were compared against the observed top-ranked
-score:
-
-| Null model | Empirical p | Verdict |
+| Track | Research question | Scope |
 |---|---|---|
-| A: CTS value shuffle | 0.039 | Weak evidence against null |
-| B: STRING network randomization | 0.935 | No evidence against null |
-| B′: FunMap edge-weight shuffle (topology too dense for degree-preserving rewiring — 77% density) | 0.601 | No evidence against null, consistent direction |
-| C: Drug-target mapping shuffle (real, 1,617-drug `dgidb_interactions.tsv`) | 0.998 | Observed score *below* 99.8% of null draws |
-
-We do not claim CTS/PairCTS beat random expectation — two of three null models do not
-support that claim, and the manuscript states this explicitly. The framework is instead
-presented as a transparent, reproducible tool for **orthogonal evidence integration**,
-not a validated efficacy predictor. Full methodology, figures, and interpretation:
-manuscript Sections 4.11 and 5.7. Raw permutation outputs and per-kinase/per-pair
-stability tables are archived under `results/tables/robustness_ablation_null/`.
+| A | Survival and prognosis | BRCA-wide modeling with subtype information |
+| B | Treatment response | No suitable response label in this cohort |
+| C | Molecular subtyping | Exploratory clustering and subtype comparisons |
+| D | Kinase and regimen prioritization | Basal-like cohort with receptor-defined sensitivity analysis |
 
 ## Subprojects in this repository
 
@@ -213,7 +208,7 @@ subproject's own docs.
   README.
 - **`tnbc-genomics-agent/`** — a self-contained, single-patient VCF-to-narrative pipeline
   (10-kinase curated database, redundancy/bypass-risk scoring, AI-assisted synthesis,
-  companion report in `tnbc-genomics-agent/docs/`). Test suite passing (31/31).
+  companion report in `tnbc-genomics-agent/docs/`).
 - **`mc-ore-prototype/`** — a proposed extension of `tnbc-genomics-agent` (GNN synergy
   prediction, knowledge graph, multi-agent reasoning), with a runnable Phase-1 scaffold
   notebook. See `mc-ore-prototype/README.md` for a naming note (MC-ORE / Hybrid-CORE /
@@ -249,7 +244,9 @@ project was consolidated from (`tnbc-kinase-scoring-pipeline`, `TNBC-drug-regime
 ## Repository layout
 
 ```
-tnbc-project/
+tnbc-drug-discovery-pipeline/
+├── Snakefile            # Reproducibility targets
+├── workflow/tnbc/       # Audit scripts, reference network and run guide
 ├── tnbc-genomics-agent/      # separate subproject — own README + INTEGRATION_NOTES.md
 ├── mc-ore-prototype/          # separate subproject — proposed extension of tnbc-genomics-agent
 ├── tnbc_regimen_pipeline/     # separate subproject — installable package, verified end-to-end
@@ -310,7 +307,7 @@ flowchart TD
             D5["<b>openFDA FAERS API</b><br/><i>Adverse Event Profiles</i>"]:::inputNode
         end
 
-        CohortFunnel["<b>Cohort Screening Funnel</b><br/>&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;<br/>&#8226; Total TCGA-BRCA Subtyped: n = 1,087<br/>&#8226; PAM50 Basal-like: n = 192<br/>&#8226; Mutation Eligible: n = 168<br/>&#8226; Candidate Drug-Mapped (&#8805;2 Genes, DGIdb-restricted): n = 18<br/>&#8226; HCOS-Eligible (&#8805;2 genes, GENE_DRUGS): n = 59"]:::inputNode
+        CohortFunnel["<b>Basal-like cohort and parallel eligibility rules</b><br/>&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;&#9472;<br/>&#8226; Total TCGA-BRCA Subtyped: n = 1,087<br/>&#8226; PAM50 Basal-like: n = 192<br/>&#8226; Complete receptor calls: n = 168<br/>&#8226; Eligible panel mutation: n = 68<br/>&#8226; Candidate Drug-Mapped (&#8805;2 Genes, DGIdb-restricted): n = 18<br/>&#8226; HCOS-Eligible (&#8805;2 genes, GENE_DRUGS): n = 59"]:::inputNode
 
         D1 --> CohortFunnel
     end
@@ -360,23 +357,23 @@ flowchart TD
     end
 
     %% STAGE 5: INDEPENDENT VALIDATION & SENSITIVITY ANALYSES
-    subgraph S5 ["<b>STAGE 5: Independent Validation &amp; Sensitivity</b> (&#167;4.5&#8211;4.7, &#167;4.11)"]
+    subgraph S5 ["<b>STAGE 5: Evidence Checks &amp; Sensitivity</b> (&#167;4.5&#8211;4.7, &#167;4.11)"]
         direction TB
         DepMapVal["<b>DepMap Essentiality Assessment</b><br/>Gene-Identity (R&#178; = 0.337) vs.<br/>Per-Sample Model (R&#178; = -0.029)"]:::validNode
 
-        CPTACVal["<b>CPTAC Proteomic Validation</b><br/>&#8226; 107/276 Significant Correlations<br/>&#8226; 44/107 Matched STRING Edges<br/>&#8226; Identifies ERBB3 &#8596; ABL1 Crosstalk"]:::validNode
+        CPTACVal["<b>CPTAC Protein Correlations</b><br/>&#8226; 107/276 Significant Correlations<br/>&#8226; 44/107 Matched STRING Edges<br/>&#8226; ERBB3 and ABL1 co-abundance, r = 0.506"]:::validNode
 
         FunMapVal["<b>FunMap vs. STRING Evaluation</b><br/>&#8226; 13% Edge Overlap (394/3,151)<br/>&#8226; Median Rank Shift: 117 Positions<br/>&#8226; Elevates YES1, SYK, &amp; PKC Axis"]:::validNode
 
-        ReproTest["<b>Reproducibility Audit</b><br/>Bit-identical HCOS = 0.450 across<br/>4 independent code paths + cohort-wide rerun"]:::validNode
+        ReproTest["<b>Reproducibility Audit</b><br/>59 baseline HCOS scores reproduced<br/>51 first selections stable in all 200 runs"]:::validNode
 
-        RobustTest["<b>Robustness/Ablation/Null Suite</b><br/>&#8226; 1,000-draw weight perturbation<br/>&#8226; Leave-one-out ablation<br/>&#8226; 3 null models (STRING+FunMap)<br/>&#8226; LMTK2/3 exclusion confirmed inert"]:::validNode
+        RobustTest["<b>Robustness/Ablation/Null Suite</b><br/>&#8226; 1,000-draw weight perturbation<br/>&#8226; Leave-one-out ablation<br/>&#8226; 3 archived null models audited<br/>&#8226; LMTK2/3 exclusion confirmed inert"]:::validNode
     end
 
     %% CROSS-STAGE VALIDATION CONNECTORS
-    CTS_Calc -.->|Validates essentiality term| DepMapVal
-    D3 -.->|Validates network edges| CPTACVal
-    PairCTS -.->|Validates crosstalk source| FunMapVal
+    CTS_Calc -.->|Compare predictors| DepMapVal
+    D3 -.->|Compare with correlations| CPTACVal
+    PairCTS -.->|Compare networks| FunMapVal
     FocalOutput -.->|Confirms reproducibility| ReproTest
     CohortOutput -.->|Cohort-scale reproducibility| ReproTest
     CTS_Calc -.->|Weight/ablation/null testing| RobustTest
@@ -386,9 +383,9 @@ flowchart TD
     class S1,S2,S3,S4,S5 stageBox;
 ```
 
-**Legend:** &#128309; data sources &#183; &#128992; CTS engine &#183; &#128994; combination scoring &#183; &#128995; patient-specific (HCOS) &#183; &#128992;&#65039; independent validation
+**Legend:** &#128309; data sources &#183; &#128992; CTS engine &#183; &#128994; combination scoring &#183; &#128995; patient-specific (HCOS) &#183; &#128992;&#65039; evidence checks
 
-## Getting started
+## Optional survival analysis setup
 
 **Using fish shell?** See `docs/FISH_SHELL_GUIDE.md` first — virtual environment
 activation, environment variables (`ANTHROPIC_API_KEY`, `TNBC_MIN_AF`, etc.), and running
@@ -400,10 +397,14 @@ native fish port of step 1 below.
    layout.
 2. `pip install -r requirements.txt`
 3. Run the Track A smoke tests to confirm the environment is set up correctly:
-   `python tests/../src/survival/patient_level_survival_model.py`
+   `python src/survival/patient_level_survival_model.py`
 4. Wire real data into `scripts/run_track_a_survival.py` and run it.
 
-## Principles we follow on this project
+## Citation and attribution
+
+When citing this analysis, include the [software DOI](https://doi.org/10.5281/zenodo.22282629), the exact Git commit used (`git rev-parse HEAD`) and the input hashes from the audit. The DOI badge does not identify the contents of every later commit. See the individual scripts for contributor credits and the [license](LICENSE) for reuse terms.
+
+## Research principles
 
 - Real data only. Synthetic data is confined to smoke tests and never contributes to a
   reported finding.
