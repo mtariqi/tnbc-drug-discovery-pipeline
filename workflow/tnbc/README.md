@@ -34,7 +34,7 @@ The audit streams the matrix, verifies its recorded SHA-256 and dimensions,
 checks the 34 requested IDs and nine known exclusions, and compares the 89
 observed means with a tolerance of 1e-10. RYK must have zero measurements.
 Only RYK receives the normalized midpoint 0.5. No missing raw values are filled.
-The audit does not identify the release or rerun the dependency prediction model.
+Select DepMap Public 26Q1 at https://depmap.org/portal/data_page/?tab=allData and download CRISPRGeneEffect.csv. The authors matched the original file and the portal download on 18 December 2026. The audit reports the release after verifying SHA-256. This check covers only the gene-effect matrix and does not rerun the dependency prediction model.
 The observed maximum difference may vary slightly with CSV parsing and averaging.
 
 See results/dec18_reproduction/depmap/summary.json and essentiality.tsv.

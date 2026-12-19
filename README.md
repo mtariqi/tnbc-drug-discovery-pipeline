@@ -59,6 +59,7 @@ PairCTS combines two target scores, Louvain-community complementarity, and netwo
 
 ### Independent validation and robustness
 
+- **Gene-effect provenance.** The original `CRISPRGeneEffect.csv` matched a fresh DepMap Public 26Q1 download by SHA-256 on 18 December 2026. The local Snakemake audit verifies the digest before recording the release. This identification covers only the gene-effect matrix.
 - **DepMap:** Compare gene-identity and per-sample multi-omic predictors of CRISPR dependency; retain cohort-level mean dependency in CTS.
 - **CPTAC × STRING:** Calculate Pearson correlations for all 276 pairs among 24 measured kinases across 151 BRCA-wide samples; apply Benjamini–Hochberg FDR across **all 276 tests** before comparison with filtered STRING edges.
 - **FunMap × STRING:** Compare network coverage, edge intersection/union, and sensitivity of PairCTS rankings to network substitution.
