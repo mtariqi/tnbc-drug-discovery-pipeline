@@ -1,0 +1,4 @@
+lifelines==0.30.0
+pandas==2.2.3
+scipy==1.15.3
+numpy==2.2.6

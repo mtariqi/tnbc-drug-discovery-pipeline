@@ -184,3 +184,17 @@ rule cts_recovery:
         O + "/cts_recovery/comparison.tsv", O + "/cts_recovery/summary.json"
     shell:
         "python {input:q} {output:q}"
+
+SURV = str(Path(config.get("survival_root", DEP + "/processed")).expanduser())
+
+rule survival_audit:
+    input:
+        code=W + "/survival_audit.py",
+        clinical=SURV + "/tcga_brca/clinical.csv",
+        expression=SURV + "/tcga_brca/expression_tpm.csv",
+        archived=SURV + "/tcga_brca/survival_stats.tsv",
+        matrix=SURV + "/CTS_all_90_kinases.tsv"
+    output:
+        O + "/survival/diagnostics.tsv", O + "/survival/summary.json"
+    shell:
+        "OPENBLAS_NUM_THREADS=1 python {input:q} {output:q}"

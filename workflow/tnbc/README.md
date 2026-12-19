@@ -184,3 +184,21 @@ four normalized terms and missing flags for both variants, reconstructs both
 scores and requires agreement of the original with the baseline within 1e-10.
 The two equal drug counts represent one signal. FRESH changes the count
 definition and the normalization. Survival estimates are inputs, not refitted.
+
+### Audit the historical TCGA-BRCA survival models
+
+Apply after cts_recovery. Use Python 3.12 with Snakemake 9.27.2.
+Install with python -m pip install -r workflow/tnbc/survival-requirements.txt.
+Run snakemake --cores 2 survival_audit from the repository root.
+Override the processed directory with --config survival_root=/path/to/data/processed
+if the inputs are outside ~/rtk_nrtk_tnbc/data/processed. The rule requires
+CTS_all_90_kinases.tsv and the three files clinical.csv, expression_tpm.csv
+and survival_stats.tsv under tcga_brca/. Keep participant-level data local.
+Outputs are results/dec18_reproduction/survival/{diagnostics.tsv,summary.json}.
+PASS means the stored estimates and flags were reproduced. It does not
+certify model assumptions. The historical fits retain nonpositive times.
+The strat variant stratifies by stage, positive restricts time to >0,
+and both applies both changes. The adjusted CTS uses BH log-rank values.
+The Cox model uses continuous TPM, age at index and ordinal pathologic
+stage. Stratification removes the common stage coefficient. The overall
+survival curves use the full eligible cohort and separate median splits.
