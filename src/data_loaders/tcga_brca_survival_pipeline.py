@@ -216,7 +216,7 @@ def check_proportional_hazards(cph_result: dict, merged_df: pd.DataFrame) -> boo
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")
         results = proportional_hazard_test(cph, merged_df, time_transform="rank")
-    return bool((results.summary["p"] > 0.05).all())
+    return bool((results.summary.loc[:, "p"] > 0.05).all())
 
 
 # =====================================================================

@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
       - name: Install lint tools
-        run: python -m pip install pylint==3.3.8 click PyYAML
+        run: python -m pip install pylint==3.3.8 click PyYAML -r workflow/tnbc/survival-requirements.txt
       - name: Check workflow errors including imports
         run: |
           python -m pylint --errors-only workflow/tnbc/*.py src/regimen/mdcoe.py src/scoring/extract_funmap_kinase_scores.py

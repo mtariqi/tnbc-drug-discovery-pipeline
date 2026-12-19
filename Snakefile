@@ -167,3 +167,74 @@ rule almanac_audit:
 rule reproduce_phase9:
     input:
         rules.reproduce_phase8.input, rules.almanac_audit.output
+
+# Local component audit, independent of the default public workflow
+CROOT = str(Path(config.get("cts_root", DEP + "/processed")).expanduser())
+
+rule cts_recovery:
+    input:
+        code=W + "/recover_cts.py",
+        raw=CROOT + "/CTS_all_90_kinases.tsv",
+        fresh=CROOT + "/CTS_all_90_kinases_FRESH.tsv",
+        central=CROOT + "/string/centrality.tsv",
+        dep=CROOT + "/depmap/depmap_tnbc_essentiality.tsv",
+        drugs="data/processed/professor_sayem/dgidb_interactions.tsv",
+        baseline=B + "/baseline_cts.csv"
+    output:
+        O + "/cts_recovery/comparison.tsv", O + "/cts_recovery/summary.json"
+    shell:
+        "python {input:q} {output:q}"
+
+SURV = str(Path(config.get("survival_root", DEP + "/processed")).expanduser())
+
+rule survival_audit:
+    input:
+        code=W + "/survival_audit.py",
+        clinical=SURV + "/tcga_brca/clinical.csv",
+        expression=SURV + "/tcga_brca/expression_tpm.csv",
+        archived=SURV + "/tcga_brca/survival_stats.tsv",
+        matrix=SURV + "/CTS_all_90_kinases.tsv"
+    output:
+        O + "/survival/diagnostics.tsv", O + "/survival/summary.json"
+    shell:
+        "OPENBLAS_NUM_THREADS=1 python {input:q} {output:q}"
+
+rule fresh_paircts:
+    input:
+        code=W + "/fresh_paircts.py",
+        genes=rules.cts_recovery.output[0],
+        pairs=rules.paircts.output[0],
+        targets=rules.drug_mapping.output[0],
+        benchmark=rules.almanac_audit.output[1]
+    output:
+        O + "/fresh/kinases.tsv", O + "/fresh/inhibitors.tsv", O + "/fresh/summary.json"
+    shell:
+        "python {input:q} {output:q}"
+
+DP = Path(config.get("drug_root", DEP)).expanduser()
+DPP = DP / "processed"
+
+rule drug_panel_audit:
+    input:
+        code=W + "/drug_panel.py",
+        data=[str(p) for p in [
+            DP / "raw/drugs/drug_list.txt", DP / "raw/funmap/funmap_90kinase_scored.tsv",
+            DPP / "string/community_map.tsv", DPP / "string/string_edges.tsv",
+            DPP / "dgidb/dgidb_interactions.tsv", DPP / "CTS_all_90_kinases.tsv",
+            DPP / "CTS_all_90_kinases_FRESH.tsv", DPP / "pair_ranking_redundancy_penalized.tsv",
+            *sorted(DPP.glob("pair_ranking_model*.tsv")), *sorted((DPP / "faers").glob("*_faers.tsv"))]]
+    params:
+        root=str(DP)
+    output:
+        O + "/drug_panel/pairs.tsv", O + "/drug_panel/coverage.tsv", O + "/drug_panel/summary.json"
+    shell:
+        "python {input.code:q} {params.root:q} {output:q}"
+
+rule separation_audit:
+    input:
+        W + "/separation.py", W + "/string_reconstructed.tsv",
+        B + "/baseline_cts.csv", O + "/targets.tsv", O + "/almanac/pairs.csv"
+    output:
+        O + "/separation/S15.csv", O + "/separation/summary.json"
+    shell:
+        "python {input:q} {output:q}"

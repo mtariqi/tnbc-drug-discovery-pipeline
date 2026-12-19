@@ -92,7 +92,7 @@ def audit(matrix, ids_file, stored, panel, table, summary):
         matrix_shape=[len(models),width], requested=len(ids), matched=len(ids & models),
         unmatched=sorted(ids-models), numeric_matches=len(means), missing=sorted(genes-means.keys()),
         max_abs_difference=max(errors.values()), absolute_tolerance=TOL, minimum=low, maximum=high,
-        release=None, sha256=hashes, table_sha256=digest(table)), indent=2, sort_keys=True)+"\n")
+        release="DepMap Public 26Q1", sha256=hashes, table_sha256=digest(table)), indent=2, sort_keys=True)+"\n")
 
 
 if __name__ == "__main__":

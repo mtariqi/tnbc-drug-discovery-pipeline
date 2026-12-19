@@ -34,7 +34,7 @@ The audit streams the matrix, verifies its recorded SHA-256 and dimensions,
 checks the 34 requested IDs and nine known exclusions, and compares the 89
 observed means with a tolerance of 1e-10. RYK must have zero measurements.
 Only RYK receives the normalized midpoint 0.5. No missing raw values are filled.
-The audit does not identify the release or rerun the dependency prediction model.
+Select DepMap Public 26Q1 at https://depmap.org/portal/data_page/?tab=allData and download CRISPRGeneEffect.csv. The authors matched the original file and the portal download on 18 December 2026. The audit reports the release after verifying SHA-256. This check covers only the gene-effect matrix and does not rerun the dependency prediction model.
 The observed maximum difference may vary slightly with CSV parsing and averaging.
 
 See results/dec18_reproduction/depmap/summary.json and essentiality.tsv.
@@ -169,3 +169,66 @@ A download failure can therefore be distinguished from a repository failure.
 Neither job publishes patient-level outputs. Run reproduce_phase9 locally
 with DepMap inputs for the full workflow. These regression tests check
 consistency with archived or reconstructed results, not clinical validity.
+
+### Reconstruct all 90 kinase scores
+
+Use Python 3.12 with Snakemake 9.27.2 and pandas 2.2.3. Install the optional
+dependency with python -m pip install pandas==2.2.3 in the workflow environment.
+Run snakemake --cores 2 cts_recovery from the repository root. The default
+directory is ~/rtk_nrtk_tnbc/data/processed. Override with --config cts_root=PATH
+pointing at the supplementary cts_inputs directory containing both CTS matrices,
+string/centrality.tsv and depmap/depmap_tnbc_essentiality.tsv.
+The rule uses the repository DGIdb export and baseline. It writes comparison.tsv
+and summary.json under results/dec18_reproduction/cts_recovery. It checks all
+four normalized terms and missing flags for both variants, reconstructs both
+scores and requires agreement of the original with the baseline within 1e-10.
+The two equal drug counts represent one signal. FRESH changes the count
+definition and the normalization. Survival estimates are inputs, not refitted.
+
+### Audit the historical TCGA-BRCA survival models
+
+Apply after cts_recovery. Use Python 3.12 with Snakemake 9.27.2.
+Install with python -m pip install -r workflow/tnbc/survival-requirements.txt.
+Run snakemake --cores 2 survival_audit from the repository root.
+Override the processed directory with --config survival_root=/path/to/data/processed
+if the inputs are outside ~/rtk_nrtk_tnbc/data/processed. The rule requires
+CTS_all_90_kinases.tsv and the three files clinical.csv, expression_tpm.csv
+and survival_stats.tsv under tcga_brca/. Keep participant-level data local.
+Outputs are results/dec18_reproduction/survival/{diagnostics.tsv,summary.json}.
+PASS means the stored estimates and flags were reproduced. It does not
+certify model assumptions. The historical fits retain nonpositive times.
+The strat variant stratifies by stage, positive restricts time to >0,
+and both applies both changes. The adjusted CTS uses BH log-rank values.
+The Cox model uses continuous TPM, age at index and ordinal pathologic
+stage. Stratification removes the common stage coefficient. The overall
+survival curves use the full eligible cohort and separate median splits.
+
+### FRESH PairCTS sensitivity
+
+After the CTS and survival updates, run snakemake --cores 2 fresh_paircts.
+This target requires the CTS recovery inputs and the two NCI files from
+bash workflow/tnbc/get_almanac.sh. Override cts_root as for cts_recovery.
+The rule holds STRING weights, communities and the seven inhibitor target
+sets fixed. It changes only the two CTS contributions and maximizes again
+over distinct kinase assignments. It excludes FAERS and the 60-drug panel.
+Output under results/dec18_reproduction/fresh includes two TSV tables and
+summary.json. Rank ties receive average ranks. For each cutoff k the summary
+gives [shared, baseline size, FRESH size] including all tied boundary items.
+Drug-label permutation p-values test the raw association in each specification.
+
+### Drug panel reconstruction
+
+Apply after fresh_paircts. Install pandas 2.2.3 and NumPy 2.2.6 in the
+Snakemake environment. From the repository root run
+snakemake --cores 2 drug_panel_audit
+The default data directory is ~/rtk_nrtk_tnbc/data, independent of cts_root.
+Override it with --config drug_root=/path/to/data for the extracted study archive.
+Use the original 112 FAERS files and archived drug list, DGIdb, STRING,
+FunMap, both CTS tables and archived ranking files without renaming.
+This optional rule writes pairs.tsv, coverage.tsv and summary.json under
+results/dec18_reproduction/drug_panel. PASS checks numerical agreement
+with the archive and regression expectations. It does not validate safety.
+Original, fresh, alias and distinct are separate one-at-a-time scenarios.
+The rule reselects 60 drugs and requires the FRESH fixed and reselected
+results to agree. Top-k sets include all boundary ties. Overlap arrays
+are [shared, reference size, comparison size].

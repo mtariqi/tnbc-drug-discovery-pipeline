@@ -109,9 +109,24 @@ PairCTS(i,j) = 0.35 × (CTS_i + CTS_j)
 
 The archived CTS ranking includes ERBB2 (0.690), EGFR (0.613) and PTK2/FAK (0.532). The [pair audit](workflow/tnbc/audit.py) starts from archived CTS values, 464 reconstructed STRING edges and nine communities. Missing edges contribute zero. All 4,005 unordered pairs matched within the 10⁻¹² tolerance. This checks internal consistency because the graph was reconstructed from scores. A drug pair takes the maximum PairCTS over distinct kinase assignments, which can favor drugs with more annotated targets.
 
-The [DepMap audit](workflow/tnbc/depmap.py) matched 25 of 34 requested TNBC model IDs. Nine IDs were absent. For 89 kinases, `mean_depmap_score` is the arithmetic mean of CRISPR gene effects across all 25 matched models. All 89 means matched the stored values within 10⁻¹⁰. More negative values indicate stronger dependency in these models.
+The [DepMap audit](workflow/tnbc/depmap.py) matched 25 of 34
+requested TNBC model IDs. Nine IDs were absent. For 89 kinases,
+`mean_depmap_score` is the arithmetic mean of CRISPR gene-effect
+scores across all 25 matched models. All 89 means matched the
+stored values within 10⁻¹⁰. More negative values indicate
+stronger dependency in these models.
 
-The audit scales each observed mean as `(maximum − mean) / (maximum − minimum)` across the 89 measured kinases. **RYK** had no measurements in the matched models. Its raw mean remains missing. The normalized midpoint of 0.5 contributes 0.125 to CTS. The original DepMap release remains unconfirmed. The audit identifies the matrix by SHA-256.
+The audit scales each observed mean as
+`(maximum − mean) / (maximum − minimum)` across the 89 measured
+kinases. **RYK** had no measurements in the matched models.
+Its raw mean remains missing. The normalized midpoint of 0.5
+contributes 0.125 to CTS.
+
+**Gene-effect provenance.** The original `CRISPRGeneEffect.csv`
+matched a fresh DepMap Public 26Q1 download by SHA-256 on
+18 December 2026. The local Snakemake audit verifies the digest
+before recording the release. This identification covers only
+the gene-effect matrix.
 
 ## Results
 
