@@ -1,0 +1,9 @@
+# Phase 12.5 | Chemical features
+
+Run bash phase12/start_chemistry.sh from the repository root in the benchmark environment with RDKit 2026.09.3. The optional first argument is the directory containing the two ALMANAC source files. The script verifies input hashes, reruns the internal comparison, and checks numeric agreement to 0.00001 before sending public drug names to PubChem. Existing review files are preserved.
+
+Inspect results/phase12/chemistry/review.csv locally. For each NSC compare the name, PubChem CID, isomeric SMILES, salt form and stereochemistry with an independent compound record. Document evidence in an extra source column. Exclude unresolved mixtures, metal complexes and ambiguous entries. Correct failed lookups manually with a verified CID, SMILES and full InChIKey. Set decision to include or exclude for every row before inspecting model results. Resolve duplicate parent connectivity by retaining at most one verified representative. Freeze the reviewed file and record its SHA-256. Keep generated files out of Git.
+
+Run python phase12/chemistry.py fit. It writes summary.csv and oof.csv in results/phase12/chemistry. Holdout assignments precede exclusions. Compare only models on the same retained observations. Drug blocks omit both test drugs. Related scaffolds may still cross folds.
+
+Fixed ridge models compare panel annotations, chemical features and their concatenation with cell indicators. Pair features use sums and absolute differences of seven descriptors, a Tanimoto similarity and summed 1024-bit radius-two Morgan fingerprints on charge parents. Only descriptor summaries and similarity are standardized within training folds. Raw PairCTS is rank-only. Metrics are exploratory pooled point estimates. Report exclusions and paired uncertainty before manuscript use. These are internal ALMANAC comparisons. No independent validation is implied.
