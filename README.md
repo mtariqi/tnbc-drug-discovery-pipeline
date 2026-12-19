@@ -81,6 +81,25 @@ All paths below are relative to `results/dec18_reproduction/`. Keep patient-leve
 | How do cohort definitions affect eligibility? | `receptor/cohorts.tsv` |
 | How sensitive is the benchmark to individual drugs? | `almanac/summary.json`, `almanac/pairs.csv`, `almanac/omissions.csv` |
 
+## TCGA-BRCA quality control and co-expression
+
+The [QC workflow](workflow/tnbc/qc/Snakefile) reconstructs supplementary analyses S16–S21 using local processed inputs. Run from the repository root in a separate Python 3.12 environment with Snakemake 9.27.2 and GNU coreutils.
+
+```bash
+python -m pip install -r workflow/tnbc/qc/requirements.txt
+snakemake -s workflow/tnbc/qc/Snakefile --cores 2 qc_sensitivity coexpression --config inputs=/path/to/qc_inputs
+```
+
+Supply the nine files in [inputs.sha256](workflow/tnbc/qc/inputs.sha256) in one directory. The qc_sensitivity rule verifies their checksums and writes QC, survival, ranking and RNA–protein comparisons under results/qc/. To run coexpression alone, supply aligned_data.rds, qc_passed_data.rds and real_gdc_manifest_via_tcgabiolinks.csv and omit qc_sensitivity from the command. This rule compares the regenerated CSV byte for byte with [Table S21](workflow/tnbc/qc/S21_coexpression.csv). Keep participant-level inputs local.
+
+| Participant selection | Participants | RTK–NRTK pairs meeting both criteria |
+|---|---:|---:|
+| Aligned | 1,095 | 90 |
+| At least one passing primary tumor | 1,065 | 89 |
+| One recorded specimen, a passing primary tumor | 952 | 97 |
+
+Within each group, we adjusted two-sided Pearson tests across all 903 pairs using Benjamini–Hochberg. Of 460 cross-class pairs, 85 met both |r| > 0.30 and adjusted p < 0.05 in all three groups (82 positive, 3 negative). These overlapping groups retain the same aligned expression profiles. The analysis assesses sensitivity to participant selection and cannot establish functional redundancy or TNBC-specific effects.
+
 ## Cohort definitions
 
 Among 1,087 TCGA-BRCA participants with subtype records, 940 had complete receptor calls and 147 had unresolved status. The [receptor analysis](workflow/tnbc/receptor.py) requires negative ER, PR and HER2 calls for TNBC. For HER2, a positive IHC or FISH result takes precedence. Otherwise, either negative result establishes a negative call. Unresolved cases remain outside the receptor-defined TNBC group.

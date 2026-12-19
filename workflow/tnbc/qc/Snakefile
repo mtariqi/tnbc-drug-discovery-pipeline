@@ -1,0 +1,25 @@
+from pathlib import Path
+root = Path(config.get("inputs","input"))
+files = [row.split()[1] for row in Path("workflow/tnbc/qc/inputs.sha256").read_text().splitlines()]
+rule qc_sensitivity:
+    input:
+        "workflow/tnbc/qc/audit.py", "workflow/tnbc/qc/inputs.sha256", [str(root / f) for f in files]
+    output:
+        expand("results/qc/{name}.csv", name=["summary","panel","samples","rtk_scores","cts","matched_pairs","protein_check","aligned_survival","passing_primary_available_survival","single_passing_primary_survival"]),
+        "results/qc/checks.json"
+    params:
+        root=str(root)
+    shell:
+        "manifest=$PWD/workflow/tnbc/qc/inputs.sha256 && (cd {params.root:q} && sha256sum -c \"$manifest\") && OPENBLAS_NUM_THREADS=1 python workflow/tnbc/qc/audit.py {params.root:q} results/qc"
+
+rule coexpression:
+    input:
+        script="workflow/tnbc/qc/coexpression.py",
+        archived="workflow/tnbc/qc/S21_coexpression.csv",
+        sources=[str(root / f) for f in ("aligned_data.rds", "qc_passed_data.rds", "real_gdc_manifest_via_tcgabiolinks.csv")]
+    output:
+        "results/qc/S21_coexpression.csv"
+    params:
+        root=str(root)
+    shell:
+        "python {input.script:q} {params.root:q} {output:q} && cmp {output:q} {input.archived:q}"
