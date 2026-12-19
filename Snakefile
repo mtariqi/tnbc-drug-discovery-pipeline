@@ -167,3 +167,20 @@ rule almanac_audit:
 rule reproduce_phase9:
     input:
         rules.reproduce_phase8.input, rules.almanac_audit.output
+
+# Local component audit, independent of the default public workflow
+CROOT = str(Path(config.get("cts_root", DEP + "/processed")).expanduser())
+
+rule cts_recovery:
+    input:
+        code=W + "/recover_cts.py",
+        raw=CROOT + "/CTS_all_90_kinases.tsv",
+        fresh=CROOT + "/CTS_all_90_kinases_FRESH.tsv",
+        central=CROOT + "/string/centrality.tsv",
+        dep=CROOT + "/depmap/depmap_tnbc_essentiality.tsv",
+        drugs="data/processed/professor_sayem/dgidb_interactions.tsv",
+        baseline=B + "/baseline_cts.csv"
+    output:
+        O + "/cts_recovery/comparison.tsv", O + "/cts_recovery/summary.json"
+    shell:
+        "python {input:q} {output:q}"

@@ -169,3 +169,18 @@ A download failure can therefore be distinguished from a repository failure.
 Neither job publishes patient-level outputs. Run reproduce_phase9 locally
 with DepMap inputs for the full workflow. These regression tests check
 consistency with archived or reconstructed results, not clinical validity.
+
+### Reconstruct all 90 kinase scores
+
+Use Python 3.12 with Snakemake 9.27.2 and pandas 2.2.3. Install the optional
+dependency with python -m pip install pandas==2.2.3 in the workflow environment.
+Run snakemake --cores 2 cts_recovery from the repository root. The default
+directory is ~/rtk_nrtk_tnbc/data/processed. Override with --config cts_root=PATH
+pointing at the supplementary cts_inputs directory containing both CTS matrices,
+string/centrality.tsv and depmap/depmap_tnbc_essentiality.tsv.
+The rule uses the repository DGIdb export and baseline. It writes comparison.tsv
+and summary.json under results/dec18_reproduction/cts_recovery. It checks all
+four normalized terms and missing flags for both variants, reconstructs both
+scores and requires agreement of the original with the baseline within 1e-10.
+The two equal drug counts represent one signal. FRESH changes the count
+definition and the normalization. Survival estimates are inputs, not refitted.
