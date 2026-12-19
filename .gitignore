@@ -138,3 +138,6 @@ src/scoring/pd
 /workflow/tnbc/local.yaml
 
 /data/raw/almanac/
+
+# Generated QC and sensitivity outputs
+/results/qc/
