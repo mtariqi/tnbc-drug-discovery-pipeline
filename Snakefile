@@ -229,3 +229,12 @@ rule drug_panel_audit:
         O + "/drug_panel/pairs.tsv", O + "/drug_panel/coverage.tsv", O + "/drug_panel/summary.json"
     shell:
         "python {input.code:q} {params.root:q} {output:q}"
+
+rule separation_audit:
+    input:
+        W + "/separation.py", W + "/string_reconstructed.tsv",
+        B + "/baseline_cts.csv", O + "/targets.tsv", O + "/almanac/pairs.csv"
+    output:
+        O + "/separation/S15.csv", O + "/separation/summary.json"
+    shell:
+        "python {input:q} {output:q}"
