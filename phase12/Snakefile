@@ -1,0 +1,8 @@
+rule phase12:
+    input:
+        code="phase12/benchmark.py",
+        archive="data/raw/almanac/ComboDrugGrowth_Nov2017.zip"
+    output:
+        expand("results/phase12/{name}.csv", name=["summary","folds","predictions"])
+    shell:
+        "OPENBLAS_NUM_THREADS=1 python {input.code:q} {input.archive:q} results/phase12"
