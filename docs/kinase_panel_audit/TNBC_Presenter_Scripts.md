@@ -22,9 +22,7 @@ included to help you pace and prepare for likely questions.
 Good \[morning/afternoon\], Professor \[Name\], and thank you for the
 opportunity to present this doctoral research proposal.
 
-My name is Md Tariqul Islam, and I am working under the supervision of
-Dr. Sayem Miah in the Department of Biochemistry and Molecular Biology
-at the University of Arkansas for Medical Sciences.
+This presentation covers the TNBC kinase prioritization project.
 
 The title of this proposal is: Decoding Kinase Redundancy and Crosstalk
 in Triple-Negative Breast Cancer --- A Comprehensive Multi-Omics

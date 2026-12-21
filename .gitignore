@@ -86,7 +86,8 @@ outputs/**/*.pth
 /plos_latex_submission_FINAL.zip
 /plos_latex_submission_FINAL/
 /sep2_files.zip
-/draft_message_dr_sayem_followup.md
+/draft_message_*_followup.md
+/manuscript/*.docx
 
 # ---- Nested scratch documents under docs/ (distinct from the real,
 #      tracked reports already committed there) ----

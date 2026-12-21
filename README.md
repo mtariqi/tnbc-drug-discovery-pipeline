@@ -201,11 +201,11 @@ Only the CTS shuffle yielded a nominal p below 0.05. The drug-mapping test uses 
 
 ## Manuscript and figures
 
-The [current guide](docs/manuscript-supplement.md) maps Figures 1–6 and Supplementary Tables 1–21. Figure 3 covers CPTAC correlations and Figure 5 shows cohort overlap.
+The [current guide](docs/manuscript-supplement.md) maps Figures 1–6 and Supplementary Tables 1–22. Figure 3 covers CPTAC correlations and Figure 5 shows cohort overlap.
 
-### Historical manuscript and figures
+### Historical figures
 
-[Earlier manuscript snapshot (Word)](manuscript/TNBC_Manuscript_Updated_Figures_5_and_7.docx) · [CPTAC audit](workflow/tnbc/cptac.py) · [Archived results](results/figure5_verified/)
+[CPTAC audit](workflow/tnbc/cptac.py) · [Archived results](results/figure5_verified/)
 
 The two examples below retain the earlier manuscript numbering. The CPTAC audit recalculates Benjamini–Hochberg adjusted values from archived p-values and checks network membership. It does not recompute Pearson correlations from raw abundances.
 

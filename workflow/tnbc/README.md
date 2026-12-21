@@ -19,7 +19,7 @@ Run from the repository root using Python 3.12. Tested with Python 3.12.16 and S
     snakemake -s Snakefile --cores 2 --dry-run
     snakemake -s Snakefile --cores 2
 
-The workflow reads the two baseline tables in results/tables/robustness_ablation_null and `data/processed/dr_sayem/dgidb_interactions.tsv` (data originally added in commit da2f309). The supplied STRING reconstruction and community assignments are stored alongside the script. Input paths for the three repository files can be overridden using --config cts=... reference=... dgidb=... . Review audit.json hashes when using other inputs.
+The workflow reads the two baseline tables in results/tables/robustness_ablation_null and `data/processed/tnbc_inputs/dgidb_interactions.tsv` (data originally added in commit da2f309). The supplied STRING reconstruction and community assignments are stored alongside the script. Input paths for the three repository files can be overridden using --config cts=... reference=... dgidb=... . Review audit.json hashes when using other inputs.
 
 ## Results under results/dec18_reproduction
 

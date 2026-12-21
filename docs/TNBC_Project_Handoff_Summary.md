@@ -41,7 +41,7 @@ References [1]–[33]
 Two real papers were reviewed and partially incorporated per multi-round professor feedback:
 - Li et al. 2026 (*Discover Oncology*) — TNBC vs. non-TNBC mutational comparison; used to correct PAM50≠TNBC conflation (§2.6) and to add a carefully-caveated RTK-RAS citation (§1) — explicitly NOT claiming RTK-RAS is more altered in TNBC than non-TNBC (real numbers: 55.3% TNBC vs. 89.4% non-TNBC — the opposite direction).
 - Chappell et al. 2021 (*Molecular Omics*) — TNBC multi-omics integration; used to qualify the PTEN-loss→PI3K/AKT inference in §4.3/§5.1 (PTEN-null HCC1937 showed *downregulated* PI3K/AKT/mTOR pathway activity) and to add a new genomic-state-vs-functional-state paragraph to the Introduction.
-- **Title change ("multi-omic"→"multi-evidence") was explicitly considered and declined** — current title retained pending explicit sign-off from Dr. Miah/coauthors.
+- **Title change ("multi-omic"→"multi-evidence") was explicitly considered and declined** — current title retained pending explicit sign-off from the project team.
 
 ## Established Working Discipline (carry this forward)
 - **Never fabricate a number.** Every statistic in the manuscript is either real (verified against actual data/code) or explicitly flagged as a documentation estimate needing verification.
@@ -54,7 +54,7 @@ Two real papers were reviewed and partially incorporated per multi-round profess
 - Kinase-redundancy paragraph from Chappell et al. (identified as "if space permits" tier, not yet added)
 - Stronger CPTAC/FunMap interpretation paragraph (same tier)
 - Paper 2 roadmap: FunMap-aware TripletCTS extension, real drug-response validation (GDSC/CTRP), full 93-patient cohort regimen ranking, phosphoproteomic CTS extension, mutation-context MDCOE features
-- Final read-through by Dr. Miah still pending as of this summary
+- Final read-through by the project team still pending as of this summary
 
 ## How to Resume in a New Chat
 1. Re-upload `TNBC_Manuscript_Draft.docx` (and any script you want to continue) so the new chat has the real, current file rather than a memory of it.

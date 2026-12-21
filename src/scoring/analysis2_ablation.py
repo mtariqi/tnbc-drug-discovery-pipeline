@@ -68,7 +68,7 @@ def main():
             "top20_overlap": top_k_overlap(baseline_paircts, ablated_pairs, 20),
         })
     # Also ablate alpha/beta (the CTS(i)/CTS(j) terms) for completeness, since
-    # Dr Miah's spec focuses on complementarity/crosstalk but a full six-component
+    # The TNBC analysis focuses on complementarity/crosstalk but a full six-component
     # picture (matching "no essentiality...no crosstalk" framing) is more informative.
     for component, label in (("alpha", "target_cts_i"), ("beta", "target_cts_j")):
         ablated = {k: v for k, v in PAIR_CTS_WEIGHTS.items() if k != component}

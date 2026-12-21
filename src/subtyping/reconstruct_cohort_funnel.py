@@ -3,7 +3,7 @@
 reconstruct_cohort_funnel.py
 
 Reconstructs the manuscript's cohort-construction funnel (Section 2.6 /
-4.2) following the exact counting rules specified by Dr. Sayem, in
+4.2) following the TNBC project counting rules, in
 response to the unreconciled provenance finding: the manuscript reports
 992 -> 171 -> 168 -> 93, while the live TNBC-identification pipeline
 (run_track_c_subtyping.py) produces 1098 -> 192 with no located source
@@ -39,8 +39,7 @@ THE 10 RULES, AND HOW EACH IS HANDLED HERE:
      passed explicitly; DRUG_MAPPING_VALIDITY_RULE documents what
      counts as a valid mapping.
   9. Alteration threshold: counts UNIQUE altered genes per participant
-     (.nunique()), never raw mutation row counts -- this is the exact
-     distinction Dr. Sayem's snippet specifies and is preserved exactly.
+     (.nunique()), never raw mutation row counts.
   10. Audit output: every stage's real participant-ID set is written
       to a real file, not just a count, via export_stage_ids().
 """
@@ -131,13 +130,12 @@ def compute_gene_count_distribution(
     outdir: str = "cohort_funnel_audit",
 ) -> Dict:
     """
-    Dr. Sayem's diagnostic: within the real Stage-2 (168-participant)
-    cohort, reports how many participants have >=0/1/2/3/4 unique
+    The TNBC cohort diagnostic uses the Stage-2 (168-participant)
+    cohort and reports how many participants have >=0/1/2/3/4 unique
     eligible altered genes, computed TWICE -- once using the full
     90-gene panel, once restricted to genes with a real DGIdb mapping.
     Uses the SAME default ELIGIBLE_VARIANT_CLASSES (Rule 6) for both;
-    only the gene-set definition varies, isolating exactly the variable
-    Dr. Sayem asked about. Participants with zero qualifying rows are
+    only the gene-set definition varies. Participants with zero qualifying rows are
     explicitly reindexed to 0, not silently omitted, since a groupby()
     only produces entries for participants with at least one row.
     """
