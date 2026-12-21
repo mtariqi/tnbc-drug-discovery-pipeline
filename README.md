@@ -5,7 +5,7 @@
 [![TNBC reproducibility](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml)
 [![Pylint](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25406059.svg)](https://doi.org/10.5281/zenodo.25406059)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25494017.svg)](https://doi.org/10.5281/zenodo.25494017)
 
 How stable are the candidates a laboratory would select for testing? Across 1,000 weight draws per score, the top 20 retained **84.7% of individual kinases** but only **54.0% of kinase pairs** on average. Overall rank correlations with baseline were 0.943 and 0.912, respectively.
 
@@ -437,7 +437,16 @@ native fish port of step 1 below.
 
 ## Citation and attribution
 
-For the manuscript analysis, cite [v1.1.0](https://doi.org/10.5281/zenodo.25406059), the exact Git commit used (`git rev-parse HEAD`) and the input hashes from the audit. The archived release points to `f09b56e59380acca3444224d9dd8f7fb106e32a3`. Record later checkouts separately. See the individual scripts for contributor credits and the [license](LICENSE) for reuse terms.
+Cite the release you used. If you used both versions, cite each for its role.
+
+| Release | Use | Zenodo DOI | Git commit |
+| --- | --- | --- | --- |
+| [v1.2.0](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/releases/tag/v1.2.0) | Updated workflow documentation and validation of the S1–S21 and S1–S22 packages | [10.5281/zenodo.25494017](https://doi.org/10.5281/zenodo.25494017) | [`afb5438`](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/commit/afb5438e4792de02ad6aeb8073e60bdf777f26f3) |
+| [v1.1.0](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/releases/tag/v1.1.0) | Original manuscript analysis and the checkout required by the separate Table S22 script | [10.5281/zenodo.25406059](https://doi.org/10.5281/zenodo.25406059) | [`f09b56e`](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/commit/f09b56e59380acca3444224d9dd8f7fb106e32a3) |
+
+The [citation file](CITATION.cff) describes v1.2.0. For individual creator credits, use the corresponding Zenodo record. Acknowledge the original data providers and see the [MIT license](LICENSE) for software reuse terms.
+
+For reproducibility, report the exact checkout (`git rev-parse HEAD`), Snakemake version, dataset releases and input checksums. If you ran the [Table S22 comparison](docs/manuscript-supplement.md#reproduce-table-s22), identify the supplementary script as well.
 
 ## Research principles
 

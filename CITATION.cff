@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "This citation describes v1.2.0. Cite the version you used and consult its Zenodo record for individual creator credits."
+type: software
+title: "TNBC Drug Discovery Pipeline v1.2.0 – Extended Computational Validation, Sensitivity Analysis and Reproducibility"
+authors:
+  - name: "TNBC Drug Discovery Pipeline contributors"
+version: "1.2.0"
+date-released: "2026-12-21"
+doi: "10.5281/zenodo.25494017"
+repository-code: "https://github.com/mtariqi/tnbc-drug-discovery-pipeline"
+url: "https://github.com/mtariqi/tnbc-drug-discovery-pipeline/releases/tag/v1.2.0"
+commit: "afb5438e4792de02ad6aeb8073e60bdf777f26f3"
+license: MIT
