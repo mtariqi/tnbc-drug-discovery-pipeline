@@ -1,15 +1,19 @@
 ![banner](docs/banner-v2.png)
 
-# Kinase and drug combination prioritization in triple-negative breast cancer
+# Stability of kinase and drug combination rankings across breast cancer subtypes
 
 [![TNBC reproducibility](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml)
 [![Pylint](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.22282629.svg)](https://doi.org/10.5281/zenodo.22282629)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25406059.svg)](https://doi.org/10.5281/zenodo.25406059)
 
-This project ranks individual kinases, kinase pairs and candidate drug combinations using breast cancer genomics, CRISPR gene effects, network structure and drug annotations. It asks how much the rankings change when we vary the scoring weights, target assignments or definition of triple-negative breast cancer (TNBC).
+How stable are the candidates a laboratory would select for testing? Across 1,000 weight draws per score, the top 20 retained **84.7% of individual kinases** but only **54.0% of kinase pairs** on average. Overall rank correlations with baseline were 0.943 and 0.912, respectively.
 
-**Key finding.** Cohort-level scores were stable across most gene-order permutations, yet the illustrative patient’s first-listed regimen appeared first in only 98 of 200 runs. The rankings generate hypotheses for research. They do not establish drug synergy, clinical benefit or treatment suitability.
+In four triple-negative breast cancer (TNBC) cell lines, the correlation between pair score and combination activity fell from 0.502 to 0.076 after adjustment for target count. The unadjusted two-sided permutation test gave *P* = 0.115 across 21 drug pairs. These rankings generate experimental hypotheses. They do not establish synergy or clinical benefit.
+
+**Manuscript resources** · [Tables S1–S21 and figure guide](docs/manuscript-supplement.md) · [Archived analysis v1.1.0](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/tree/v1.1.0) · [Phase 12 exploratory benchmark](phase12/)
+
+The manuscript uses the archived analysis. Later work on `main`, including the Phase 12 benchmark, is separate.
 
 [Run the audit](#run-the-audit) · [Cohorts](#cohort-definitions) · [Scoring](#scoring-and-missing-data) · [Results](#results) · [Figures](#manuscript-and-figures) · [Subprojects](#subprojects-in-this-repository) · [Architecture](#repository-layout)
 
@@ -151,7 +155,7 @@ the gene-effect matrix.
 
 ### Regimen sensitivity
 
-The [HCOS audit](workflow/tnbc/hcos.py) reproduced the 59 basal-like baseline selections and scores. There were 25 distinct first-listed regimens. Of these 59 participants, 58 carried a TP53 alteration and 21 had a negative maximum score.
+The [HCOS audit](workflow/tnbc/hcos.py) reproduced the 59 basal-like baseline selections and scores. There were 25 distinct first-listed regimens. Of these 59 participants, 57 carried a TP53 alteration, 20 had a negative maximum score and one had a maximum of zero. These counts use the [archived cohort](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/blob/v1.1.0/results/tables/cohort_hcos_results.csv) with one row per participant.
 
 | Comparison | Result |
 |---|---|
@@ -164,11 +168,11 @@ For **TCGA-AO-A128**, afatinib + alpelisib + trastuzumab and afatinib + capivase
 
 ### NCI-ALMANAC inhibitor benchmark
 
-The [public-data reanalysis](workflow/tnbc/almanac.py) compares PairCTS with mean ComboScore across four TNBC cell lines. All 21 pairs had observations for all four lines. The original prepared CSV files were unavailable. The six-drug panel follows the manuscript figure, which omits gefitinib for an undocumented reason.
+The [public-data reanalysis](workflow/tnbc/almanac.py) compares PairCTS with mean ComboScore across four TNBC cell lines. All 21 pairs had observations for all four lines. The original prepared CSV files were unavailable. The six-drug sensitivity analysis excludes gefitinib to reproduce an earlier comparison. The reason for the original exclusion is undocumented. Figure 4 of the current manuscript shows both panels.
 
 | Panel | Pairs | PairCTS ρ | Target-count ρ | Partial ρ controlling for target count | Two-sided permutation p |
 |---|---:|---:|---:|---:|---:|
-| Six inhibitors in the figure | 15 | 0.509 | 0.746 | 0.133 | 0.221 |
+| Six inhibitors excluding gefitinib | 15 | 0.509 | 0.746 | 0.133 | 0.221 |
 | All seven inhibitors | 21 | 0.502 | 0.690 | 0.076 | 0.115 |
 
 The test permutes drug identities while preserving shared-drug structure. It evaluates the unadjusted PairCTS association over all 720 or 5,040 label permutations. Neither panel reached p < 0.05. Adjustment for target count weakened both associations. In the six-drug panel, omitting one drug at a time gave ρ values from 0.152 to 0.720. This range describes sensitivity to panel composition.
@@ -189,11 +193,15 @@ Only the CTS shuffle yielded a nominal p below 0.05. The drug-mapping test uses 
 
 ## Manuscript and figures
 
-[Manuscript snapshot (Word)](manuscript/TNBC_Manuscript_Updated_Figures_5_and_7.docx) · [CPTAC audit](workflow/tnbc/cptac.py) · [Archived results](results/figure5_verified/)
+The [current guide](docs/manuscript-supplement.md) maps Figures 1–6 and Supplementary Tables 1–21. Figure 3 covers CPTAC correlations and Figure 5 shows cohort overlap.
 
-Figure numbers follow the repository manuscript. The CPTAC audit recalculates Benjamini–Hochberg adjusted values from archived p-values and checks network membership. It does not recompute Pearson correlations from raw abundances.
+### Historical manuscript and figures
 
-### Figure 5 — CPTAC proteomic correlations versus STRING edges
+[Earlier manuscript snapshot (Word)](manuscript/TNBC_Manuscript_Updated_Figures_5_and_7.docx) · [CPTAC audit](workflow/tnbc/cptac.py) · [Archived results](results/figure5_verified/)
+
+The two examples below retain the earlier manuscript numbering. The CPTAC audit recalculates Benjamini–Hochberg adjusted values from archived p-values and checks network membership. It does not recompute Pearson correlations from raw abundances.
+
+#### Historical Figure 5 — CPTAC proteomic correlations versus STRING edges
 
 ![Figure 5: Verified CPTAC–STRING proteomic correlation analysis](figures/figure5/Figure5_CPTAC_STRING_VERIFIED.png)
 
@@ -201,7 +209,7 @@ Figure numbers follow the repository manuscript. The CPTAC audit recalculates Be
 
 [Figure 5 PDF](figures/figure5/Figure5_CPTAC_STRING_VERIFIED.pdf) · [Reproduction script](scripts/validation/reproduce_figure5.py) · [All 276 correlations](results/figure5_verified/all_276_correlations_verified.csv) · [107 FDR-significant pairs](results/figure5_verified/significant_107_correlations_verified.csv) · [Verification summary](results/figure5_verified/summary_verified.csv)
 
-### Figure 7 — Evidence-driven CTS design decisions
+#### Historical Figure 7 — Evidence-driven CTS design decisions
 
 ![Figure 7: Evidence-driven CTS design and validation](figures/figure7/Figure7_Evidence_Driven_CTS_REDESIGN.png)
 
@@ -421,7 +429,7 @@ native fish port of step 1 below.
 
 ## Citation and attribution
 
-When citing this analysis, include the [software DOI](https://doi.org/10.5281/zenodo.22282629), the exact Git commit used (`git rev-parse HEAD`) and the input hashes from the audit. The DOI badge does not identify the contents of every later commit. See the individual scripts for contributor credits and the [license](LICENSE) for reuse terms.
+For the manuscript analysis, cite [v1.1.0](https://doi.org/10.5281/zenodo.25406059), the exact Git commit used (`git rev-parse HEAD`) and the input hashes from the audit. The archived release points to `f09b56e59380acca3444224d9dd8f7fb106e32a3`. Record later checkouts separately. See the individual scripts for contributor credits and the [license](LICENSE) for reuse terms.
 
 ## Research principles
 

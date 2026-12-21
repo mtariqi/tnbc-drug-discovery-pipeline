@@ -1,5 +1,16 @@
 # TNBC reproducibility audit
 
+For the manuscript analysis, use [v1.1.0](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/tree/v1.1.0). See the [supplement guide](../../docs/manuscript-supplement.md) for the table index and figure numbering. The current checkout includes a standalone check for the archived cohort and a separate check for extracted supplementary data.
+
+From the repository root, run the following commands with Python 3.10 or later.
+
+```bash
+python3 scripts/validation/check_manuscript_package.py --cohort results/tables/cohort_hcos_results.csv
+python3 scripts/validation/check_manuscript_package.py --supplement /path/to/Supplement
+```
+
+The first command checks the archived cohort counts. The second requires the extracted S1–S21 package. Neither command downloads data or runs Snakemake.
+
 Run from the repository root using Python 3.12. Tested with Python 3.12.16 and Snakemake 9.27.2. Only Snakemake itself is pinned. A dedicated environment keeps this separate from older project dependencies.
 
     python3.12 -m venv ~/.venvs/tnbc-audit
