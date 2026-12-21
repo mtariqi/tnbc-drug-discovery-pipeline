@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="118" height="20" viewBox="0 0 118 20" role="img" aria-label="Zenodo v1.2.0">
+  <title>Zenodo v1.2.0 — 10.5281/zenodo.25494017</title>
+  <rect width="118" height="20" rx="3" fill="#555"/>
+  <path fill="#086ba6" d="M62 0H115Q118 0 118 3V17Q118 20 115 20H62Z"/>
+  <g fill="white" font-family="Verdana,DejaVu Sans,sans-serif" font-size="11" text-anchor="middle">
+    <text x="31" y="14">Zenodo</text>
+    <text x="90" y="14">v1.2.0</text>
+  </g>
+</svg>

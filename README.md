@@ -5,7 +5,9 @@
 [![TNBC reproducibility](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml)
 [![Pylint](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25494017.svg)](https://doi.org/10.5281/zenodo.25494017)
+[![Zenodo v1.2.0](docs/zenodo.svg)](https://doi.org/10.5281/zenodo.25494017)
+
+**Zenodo archive** · [10.5281/zenodo.25494017](https://doi.org/10.5281/zenodo.25494017)
 
 How stable are the candidates a laboratory would select for testing? Across 1,000 weight draws per score, the top 20 retained **84.7% of individual kinases** but only **54.0% of kinase pairs** on average. Overall rank correlations with baseline were 0.943 and 0.912, respectively.
 
