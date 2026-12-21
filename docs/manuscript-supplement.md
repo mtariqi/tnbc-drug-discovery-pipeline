@@ -1,6 +1,6 @@
 # Manuscript figures and supplementary tables
 
-**Stability of kinase and drug combination rankings across breast cancer subtypes**
+**A composite target score for kinase and drug combination prioritization in triple-negative breast cancer**
 
 The manuscript uses [software v1.1.0](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/tree/v1.1.0) ([Zenodo](https://doi.org/10.5281/zenodo.25406059)). The table names below refer to the accompanying supplement. S1 corresponds to Supplementary Table 1 throughout. The software checkout and the supplementary data serve different purposes.
 
@@ -40,6 +40,7 @@ The manuscript uses [software v1.1.0](https://github.com/mtariqi/tnbc-drug-disco
 | S19 | Cohort sensitivity | `S19_summary.csv` | 3 |
 | S20 | Matched RNA and protein pairs | `S20_matched_pairs.csv` | 253 |
 | S21 | RNA co-expression | `S21_coexpression.csv` | 903 |
+| S22 | Search-depth pooling sensitivity | `S22_depth_pooling.tsv` | 59 |
 
 ## Reading the analyses
 
@@ -53,3 +54,22 @@ The manuscript uses [software v1.1.0](https://github.com/mtariqi/tnbc-drug-disco
 Run `sha256sum -c SHA256SUMS.txt` inside the extracted Supplement directory. The tab-separated index reports data rows without headers. To redraw Figures 1–6, copy the directory first, then run `MPLBACKEND=Agg python plot_figures.py` inside the copy with Python, NumPy, pandas and Matplotlib installed. The script overwrites PDFs and generates PNGs. It specifies some labels and counts directly, so redrawing figures does not independently reproduce the upstream analysis.
 
 For upstream checks, see the [archived workflow](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/tree/v1.1.0/workflow/tnbc). The QC analysis needs nine external files listed in [inputs.sha256](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/blob/v1.1.0/workflow/tnbc/qc/inputs.sha256). The DepMap provenance record covers the gene-effect matrix only. No individual treatment benefit was evaluated.
+
+## Reproduce Table S22
+
+Use the revised supplement’s `reproduce_S22.py` with Python 3.10 or newer. The script is distributed separately from v1.1.0. It checks four release files against their SHA-256 digests and verifies the pooled first selections and scores against the archived cohort. The deepest-level comparator reconstructs the alternative rule using the same inputs, beam width (50) and maximum depth (5).
+
+Run these commands from a current repository checkout with the v1.1.0 tag available. Set `supp` to the absolute path of the extracted Supplement folder. The temporary directory keeps the original table intact.
+
+```bash
+set -e
+supp=/absolute/path/to/Supplement
+python3 scripts/validation/check_manuscript_package.py --supplement "$supp"
+work=$(mktemp -d)
+git worktree add --detach "$work/release" v1.1.0
+(cd "$work" && python3 "$supp/reproduce_S22.py" "$work/release")
+cmp "$work/S22_depth_pooling.tsv" "$supp/S22_depth_pooling.tsv"
+git worktree remove "$work/release"
+```
+
+A successful `cmp` produces no output. Each row represents one tumor. The score difference is pooled minus deepest. The two binary flags indicate whether the first selection changed and whether any tied leader was shared. The earlier S1–S21 package supports the original checks only.

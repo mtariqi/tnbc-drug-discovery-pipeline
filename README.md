@@ -1,6 +1,6 @@
 ![banner](docs/banner-v2.png)
 
-# Stability of kinase and drug combination rankings across breast cancer subtypes
+# A composite target score for kinase and drug combination prioritization in triple-negative breast cancer
 
 [![TNBC reproducibility](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/tnbc-reproducibility.yml)
 [![Pylint](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml/badge.svg?branch=main)](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/actions/workflows/pylint.yml)
@@ -11,9 +11,9 @@ How stable are the candidates a laboratory would select for testing? Across 1,00
 
 In four triple-negative breast cancer (TNBC) cell lines, the correlation between pair score and combination activity fell from 0.502 to 0.076 after adjustment for target count. The unadjusted two-sided permutation test gave *P* = 0.115 across 21 drug pairs. These rankings generate experimental hypotheses. They do not establish synergy or clinical benefit.
 
-**Manuscript resources** · [Tables S1–S21 and figure guide](docs/manuscript-supplement.md) · [Archived analysis v1.1.0](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/tree/v1.1.0) · [Phase 12 exploratory benchmark](phase12/)
+**Manuscript resources** · [Tables S1–S22 and figure guide](docs/manuscript-supplement.md) · [Archived analysis v1.1.0](https://github.com/mtariqi/tnbc-drug-discovery-pipeline/tree/v1.1.0) · [Phase 12 exploratory benchmark](phase12/)
 
-The manuscript uses the archived analysis. Later work on `main`, including the Phase 12 benchmark, is separate.
+The manuscript uses the archived v1.1.0 analysis. The [search-depth comparison in Table S22](docs/manuscript-supplement.md#reproduce-table-s22) uses a separate script supplied with the revised supplement. Later work on `main`, including the Phase 12 benchmark, is separate.
 
 [Run the audit](#run-the-audit) · [Cohorts](#cohort-definitions) · [Scoring](#scoring-and-missing-data) · [Results](#results) · [Figures](#manuscript-and-figures) · [Subprojects](#subprojects-in-this-repository) · [Architecture](#repository-layout)
 
@@ -165,6 +165,14 @@ The [HCOS audit](workflow/tnbc/hcos.py) reproduced the 59 basal-like baseline se
 | All-target assignment vs baseline | Identical top sets for 54 of 59, at least one shared leader for 56 of 59, ρ = 0.979 |
 
 For **TCGA-AO-A128**, afatinib + alpelisib + trastuzumab and afatinib + capivasertib + trastuzumab tied at HCOS 0.450. Across permutations, the alpelisib triplet appeared first 98 times, afatinib + lapatinib 71 times and the capivasertib triplet 31 times. Both original triplets remained tied for first in 70 runs. The first-listed result therefore depends partly on tie handling. The beam search evaluates a limited candidate set.
+
+### Search depth and regimen selection
+
+The [MDCOE function](src/regimen/mdcoe.py) uses beam search to rank combinations by the Holistic Combination Objective Score (HCOS). It retains up to 50 candidates for expansion at each depth and pools generated regimens of two to five drugs before ranking them.
+
+[Table S22](docs/manuscript-supplement.md#reproduce-table-s22) asks what happens if only the last nonempty search level is eligible. In **all 59 basal-like tumors**, the first-listed regimen changed and the two sets of tied leaders had no overlap. The median difference in maximum HCOS was **1.000** (pooled minus deepest). For TCGA-AO-A128, the best triplets scored 0.450 and the best five-drug regimen scored 0.340.
+
+Pooling includes the deepest candidates, so its maximum cannot be lower. The difference shows how the search rule affects selection. It does not establish that shorter regimens are more effective.
 
 ### NCI-ALMANAC inhibitor benchmark
 

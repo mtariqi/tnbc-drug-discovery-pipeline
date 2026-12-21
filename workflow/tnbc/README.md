@@ -9,7 +9,7 @@ python3 scripts/validation/check_manuscript_package.py --cohort results/tables/c
 python3 scripts/validation/check_manuscript_package.py --supplement /path/to/Supplement
 ```
 
-The first command checks the archived cohort counts. The second requires the extracted S1–S21 package. Neither command downloads data or runs Snakemake.
+The first command checks the archived cohort counts. The second checks either the original S1–S21 package or the revised S1–S22 package. To regenerate the depth comparison, follow the [Table S22 instructions](../../docs/manuscript-supplement.md#reproduce-table-s22). Neither command downloads data or runs Snakemake.
 
 Run from the repository root using Python 3.12. Tested with Python 3.12.16 and Snakemake 9.27.2. Only Snakemake itself is pinned. A dedicated environment keeps this separate from older project dependencies.
 
