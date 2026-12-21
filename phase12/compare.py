@@ -39,7 +39,7 @@ def prepare(root, source, names, out):
     }
     genes = sorted(set(pc.kinase_i) | set(pc.kinase_j))
     dg = pd.read_csv(
-        root / "data/processed/professor_sayem/dgidb_interactions.tsv", sep="\t"
+        root / "data/processed/dr_sayem/dgidb_interactions.tsv", sep="\t"
     )
     dg = dg[dg.kinase_id.isin(genes)].dropna(subset=["drug"])
     mapping = dg.groupby(dg.drug.map(normalize)).kinase_id.agg(set).to_dict()

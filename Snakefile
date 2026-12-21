@@ -24,7 +24,7 @@ rule drug_mapping:
         code=W + "/audit.py",
         pairs=O + "/paircts.csv",
         cts=config.get("cts", B + "/baseline_cts.csv"),
-        dg=config.get("dgidb", "data/processed/professor_sayem/dgidb_interactions.tsv")
+        dg=config.get("dgidb", "data/processed/dr_sayem/dgidb_interactions.tsv")
     output:
         O + "/targets.tsv", O + "/candidate_pairs.csv"
     shell:
@@ -102,8 +102,8 @@ rule hcos_sensitivity:
     input:
         code=W + "/hcos.py",
         model="src/regimen/mdcoe.py",
-        mutations="data/processed/professor_sayem/patient_panel_mutations.csv",
-        subtypes="data/processed/professor_sayem/molecular_subtype.csv",
+        mutations="data/processed/dr_sayem/patient_panel_mutations.csv",
+        subtypes="data/processed/dr_sayem/molecular_subtype.csv",
         baseline="results/tables/cohort_hcos_results.csv"
     output:
         O + "/hcos/summary.json", O + "/hcos/orders.tsv", O + "/hcos/patient_orders.tsv"
@@ -137,10 +137,10 @@ rule receptor_audit:
     input:
         code=W + "/receptor.py",
         model="src/regimen/mdcoe.py",
-        clinical="data/processed/professor_sayem/nationwidechildrens.org_clinical_patient_brca.txt",
-        subtypes="data/processed/professor_sayem/molecular_subtype.csv",
-        mutations="data/processed/professor_sayem/patient_panel_mutations.csv",
-        drugs="data/processed/professor_sayem/dgidb_interactions.tsv",
+        clinical="data/processed/dr_sayem/nationwidechildrens.org_clinical_patient_brca.txt",
+        subtypes="data/processed/dr_sayem/molecular_subtype.csv",
+        mutations="data/processed/dr_sayem/patient_panel_mutations.csv",
+        drugs="data/processed/dr_sayem/dgidb_interactions.tsv",
         panel="results/tables/robustness_ablation_null/baseline_cts.csv",
         baseline="results/tables/cohort_hcos_results.csv"
     output:
@@ -178,7 +178,7 @@ rule cts_recovery:
         fresh=CROOT + "/CTS_all_90_kinases_FRESH.tsv",
         central=CROOT + "/string/centrality.tsv",
         dep=CROOT + "/depmap/depmap_tnbc_essentiality.tsv",
-        drugs="data/processed/professor_sayem/dgidb_interactions.tsv",
+        drugs="data/processed/dr_sayem/dgidb_interactions.tsv",
         baseline=B + "/baseline_cts.csv"
     output:
         O + "/cts_recovery/comparison.tsv", O + "/cts_recovery/summary.json"
