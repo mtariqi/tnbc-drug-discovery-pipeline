@@ -1,3 +1,11 @@
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : workflow/tnbc/drug_panel.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """Reconstruct archived 60-drug rankings and run fixed and reselected sensitivity tests."""
 
 import itertools

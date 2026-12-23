@@ -1,4 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : workflow/tnbc/robustness.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """Validate and summarize the eight archived TNBC robustness tables."""
 import csv
 import hashlib

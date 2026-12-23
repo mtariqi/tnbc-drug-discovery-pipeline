@@ -1,5 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University
-# Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : workflow/tnbc/qc/coexpression.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """Usage: python coexpression.py INPUT_DIRECTORY OUTPUT_CSV"""
 import sys
 from pathlib import Path

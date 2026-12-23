@@ -1,4 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : src/predictive_models/data/real_drugcomb_loader.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """
 Real DrugComb loader -- UNVERIFIED SCHEMA, inspect before trusting.
 

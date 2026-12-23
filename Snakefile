@@ -1,3 +1,11 @@
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : Snakefile
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """Run from repository root. Input paths can be overridden with --config."""
 W = "workflow/tnbc"
 O = "results/dec18_reproduction"

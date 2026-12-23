@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : cptac-proteomics-validation/check_data_structure.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """
 Check data structure and fix column names
 """

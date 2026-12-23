@@ -1,5 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University
-# Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : phase12/benchmark.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """Experimental NCI-ALMANAC baseline. Run from repository root."""
 import argparse
 import hashlib

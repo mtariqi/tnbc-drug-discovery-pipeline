@@ -1,5 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
-# Historical benchmark credit: Md Assaduzamman | University of Arkansas for Medical Sciences
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : workflow/tnbc/separation.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """Panel separation using the recovered cheng_benchmark.py distance conventions."""
 
 import csv

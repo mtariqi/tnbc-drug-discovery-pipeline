@@ -1,3 +1,11 @@
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : phase12/chemistry.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """Phase 12.5. Run from the project root after benchmark.py and compare.py."""
 
 import json

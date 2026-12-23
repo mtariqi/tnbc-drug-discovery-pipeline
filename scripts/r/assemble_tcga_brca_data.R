@@ -1,9 +1,10 @@
-# =====================================================================
-# Assemble TCGA-BRCA expression + clinical + mutation data into CSVs
-# for the Python kinase/survival pipeline. Reuses your already-downloaded
-# 21.4GB (no re-download) -- just re-fetches the lightweight query
-# metadata and clinical/mutation data.
-# =====================================================================
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : scripts/r/assemble_tcga_brca_data.R
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
 
 library(TCGAbiolinks)
 library(SummarizedExperiment)

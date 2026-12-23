@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : scripts/setup_local_data.sh
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 # Run this ON YOUR OWN MACHINE, from the repo root, after editing the SOURCE_* paths below
 # to point at wherever you already downloaded TCGA-BRCA / DepMap / STRING / DGIdb data.
 # It copies (not moves) your existing files into data/raw/ in the layout data/README.md

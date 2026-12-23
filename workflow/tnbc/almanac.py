@@ -1,6 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
-# Original benchmark
-# Author: Md Assaduzamman | Department of Biochemistry and Molecular Biology | University of Arkansas for Medical Sciences, Little Rock, AR, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : workflow/tnbc/almanac.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """Reanalysis of the seven inhibitors with added drug-label sensitivity tests."""
 import csv
 import hashlib

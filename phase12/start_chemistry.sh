@@ -1,4 +1,12 @@
 #!/usr/bin/env bash
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : phase12/start_chemistry.sh
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 set -euo pipefail
 cd "$(dirname "$0")/.."
 py=${TNBC_PYTHON:-}

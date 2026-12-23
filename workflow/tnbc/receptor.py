@@ -1,5 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
-# Author: Md Assaduzamman | Department of Biochemistry and Molecular Biology | University of Arkansas for Medical Sciences, Little Rock, AR, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : workflow/tnbc/receptor.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """Portable adaptation of tnbc_receptor_analysis.py with aggregate outputs."""
 import csv
 import hashlib
