@@ -1,4 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : src/subtyping/reconstruct_cohort_funnel.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """
 reconstruct_cohort_funnel.py
 

@@ -1,3 +1,11 @@
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : phase12/Snakefile
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 rule phase12:
     input:
         code="phase12/benchmark.py",

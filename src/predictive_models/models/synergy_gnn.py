@@ -1,4 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : src/predictive_models/models/synergy_gnn.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """
 SynergyGNN: predicts real drug-pair synergy metrics (Bliss, Loewe, HSA, ZIP, per
 DrugComb's convention) from two drugs' molecular graphs and the cell-line context

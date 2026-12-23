@@ -1,4 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : src/predictive_models/data/load_tdc_drugsyn.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """
 Fast path to real-data training: PyTDC's DrugSyn dataset already ships pre-resolved
 SMILES per drug (queried from PubChem by the TDC maintainers, not by us) --

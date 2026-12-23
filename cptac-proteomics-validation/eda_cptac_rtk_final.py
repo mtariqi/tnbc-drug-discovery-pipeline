@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : cptac-proteomics-validation/eda_cptac_rtk_final.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """
 Corrected EDA for CPTAC BRCA RTK/NRTK Proteomics Data
 """

@@ -1,4 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University; Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : src/regimen/my_mdcoe_plugin.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """
 Plugin wiring cohort_wide_regimen_analysis.py (this repo's src/regimen/) to the REAL,
 validated mdcoe.py -- which now lives right next to this file, in src/regimen/, not in a

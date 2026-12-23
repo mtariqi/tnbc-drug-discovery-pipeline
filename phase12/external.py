@@ -1,5 +1,11 @@
-# Author: Md Tariqul Islam | Northeastern University
-# Affiliation: SCIRED & Ada Forsyth Institute, USA
+# ==============================================================================
+# Project     : tnbc-drug-discovery-pipeline
+# File        : phase12/external.py
+# Author      : Md Tariqul Islam | Northeastern University
+# Affiliation : SCIRED | Ada Forsyth Institute | University of Western Florida |
+#               University of Arkansas for Medical Sciences
+# ==============================================================================
+
 """External rank evaluation for independently curated study scores."""
 import sys
 from pathlib import Path
